@@ -1,0 +1,42 @@
+import type { LucideIcon } from 'lucide-react'
+import { AlarmClock, CalendarDays, Search } from 'lucide-react'
+import { followUpState } from '../domain/cases'
+import { formatDue } from '../domain/dates'
+import type { CaseItem, Status } from '../domain/types'
+
+const statusTone: Record<Status, string> = {
+  'Pågår': 'blue',
+  'Behöver följas upp': 'amber',
+  'Väntar på underlag': 'violet',
+  'Avslutat': 'green',
+}
+
+export function StatusBadge({ status }: { status: Status }) {
+  return <span className={`status-badge ${statusTone[status]}`}><i aria-hidden="true" />{status}</span>
+}
+
+export function DueBadge({ item }: { item: CaseItem }) {
+  const state = followUpState(item)
+  if (state === 'none' || !item.followUpDate) return null
+  const Icon = state === 'overdue' ? AlarmClock : CalendarDays
+  return (
+    <span className={`due-badge ${state}`} title={`Uppföljning ${item.followUpDate}`}>
+      <Icon size={12} aria-hidden="true" />{formatDue(item.followUpDate)}
+    </span>
+  )
+}
+
+export function Stat({ icon: Icon, label, value, sub, tone }: { icon: LucideIcon; label: string; value: number; sub: string; tone: string }) {
+  return (
+    <div className="stat-card">
+      <div className={`stat-icon ${tone}`}><Icon size={17} aria-hidden="true" /></div>
+      <div className="stat-label">{label}</div>
+      <div className="stat-value">{value}</div>
+      <div className="stat-sub">{sub}</div>
+    </div>
+  )
+}
+
+export function Empty({ text }: { text: string }) {
+  return <div className="empty-state"><div className="empty-icon"><Search size={18} aria-hidden="true" /></div><p>{text}</p></div>
+}
