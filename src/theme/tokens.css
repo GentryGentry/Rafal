@@ -1,0 +1,88 @@
+/*
+ * Designtokens – "Klarna × Linear"
+ *
+ * Stomme från Linear: tät layout, 13 px bastext, Inter, gråskala med låg kontrast
+ * mellan ytor, 1 px-linjer i stället för skuggor, en enda accent.
+ * Från Klarna: rosa accent som fyllnad (aldrig som text på vitt), mjukt rundade
+ * former (pill-knappar och -etiketter), varm off-white bakgrund och vänliga tomma lägen.
+ *
+ * Regel: --accent är en YTFÄRG. Text på accent är alltid --on-accent (nästan svart).
+ * Behöver du accent som textfärg, använd --accent-ink (klarar WCAG AA på vitt och --bg).
+ */
+:root {
+  /* Typografi */
+  --font: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font);
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-lg: 15px;
+  --fs-xl: 20px;
+  --fs-2xl: 26px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-strong: 650;
+  --tracking-tight: -0.02em;
+
+  /* Ytor (varm off-white från Klarna, låg kontrast mellan nivåer som Linear) */
+  --bg: #f7f6f3;
+  --surface: #ffffff;
+  --surface-2: #f3f2ef;
+  --surface-3: #ebeae6;
+  --topbar-bg: rgba(247, 246, 243, 0.85);
+  --line: #e6e4df;
+  --line-subtle: #efeeea;
+
+  /* Text */
+  --text: #17171c;
+  --text-2: #4a4a53;
+  --text-3: #66656e;
+  --text-4: #a3a2a8; /* endast ikoner och platshållare, aldrig brödtext */
+  --ink: #17171c;
+  --on-ink: #ffffff;
+
+  /* Accent – Klarna-rosa */
+  --accent: #ffb3c7;
+  --accent-hover: #ff9fb8;
+  --accent-soft: #fff0f4;
+  --accent-line: #ffd3df;
+  --accent-ink: #a8174f;
+  --on-accent: #17171c;
+
+  /* Statusfärger (dämpade, Linear-lika). -ink = text, -dot = markör, -soft = bakgrund */
+  --info-ink: #3b4fc4;
+  --info-dot: #5b6fe0;
+  --info-soft: #eef0fc;
+  --violet-ink: #6d45b5;
+  --violet-dot: #9a7bd6;
+  --violet-soft: #f3effb;
+  --warn-ink: #8a5200;
+  --warn-dot: #e0a03a;
+  --warn-soft: #fdf3e2;
+  --warn-line: #f5e2bf;
+  --danger-ink: #b42318;
+  --danger-dot: #e5484d;
+  --danger-soft: #feeeec;
+  --success-ink: #1d7550;
+  --success-dot: #3da672;
+  --success-soft: #e8f5ee;
+  --success-line: #cfe9db;
+
+  /* Former – Klarna-rundat, men Linear-tätt */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-pill: 999px;
+
+  /* Djup – Linear använder linjer, inte skuggor */
+  --shadow-xs: rgba(23, 23, 28, 0.04);
+  --shadow-pop-color: rgba(23, 23, 28, 0.16);
+  --overlay: rgba(23, 23, 28, 0.36);
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-ink);
+
+  /* Rörelse */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+}
