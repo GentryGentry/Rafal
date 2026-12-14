@@ -37,7 +37,7 @@ export function CasesPage({ cases, query, setQuery, status, setStatus, sort, set
             <ChevronRight size={16} className="row-chevron" aria-hidden="true" />
           </button>
         ))}
-        {!cases.length && <Empty text="Inga ärenden matchar din sökning." />}
+        {!cases.length && <Empty title="Inget matchade" text="Prova ett annat sökord eller visa alla statusar." action={{ label: 'Rensa filter', onClick: () => { setQuery(''); setStatus('Alla') } }} />}
       </div>
       <div className="footnote"><ShieldCheck size={14} aria-hidden="true" /> Ärendeöversikten innehåller endast fiktiva exempeluppgifter i denna version.</div>
     </div>

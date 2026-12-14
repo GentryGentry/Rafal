@@ -1,0 +1,68 @@
+/*
+ * Temalager "Klarna × Linear". Läses efter styles.css.
+ * Här ligger de medvetna formbesluten; styles.css håller bara layout och använder tokens.
+ */
+
+/* Linear: tät typografi, semibold rubriker, tight tracking */
+.welcome-row h1,.page h1{font-size:var(--fs-2xl);font-weight:var(--fw-semibold);letter-spacing:var(--tracking-tight)}
+.detail-heading h1{font-size:22px}
+.modal h2{font-size:var(--fs-xl);font-weight:var(--fw-semibold);letter-spacing:var(--tracking-tight)}
+.stat-value{font-size:24px;font-weight:var(--fw-semibold);letter-spacing:var(--tracking-tight);font-variant-numeric:tabular-nums}
+.section-heading h2,.panel h2{font-size:14px;font-weight:var(--fw-semibold);letter-spacing:-.01em}
+.eyebrow,.workspace-label,.table-head,.brand-sub{letter-spacing:.04em;font-weight:var(--fw-medium);text-transform:none;font-size:var(--fs-xs)}
+.brand-name{font-weight:var(--fw-semibold);letter-spacing:-.01em;font-size:14px}
+.nav-item{height:32px;font-size:var(--fs-md);border-radius:var(--r-sm);transition:background var(--dur-fast) var(--ease)}
+.main-nav{gap:1px}
+.sidebar{background:var(--bg);padding:14px 10px 10px}
+.brand{padding:0 6px 18px;min-height:38px}
+.section-label{margin-top:18px}
+.topbar{height:48px;background:var(--topbar-bg)}
+@media(min-width:1051px){.topbar{padding:0 28px}.content{padding:28px 36px 48px}}
+.text-btn{white-space:nowrap}
+
+/* Klarna: pill-knappar, tydlig primär CTA i rosa med mörk text */
+.btn{border-radius:var(--r-pill);padding:7px 14px;font-weight:var(--fw-semibold);transition:background var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
+.btn.primary{box-shadow:none}
+.btn.secondary{border-color:var(--line);color:var(--text)}
+.btn.secondary:hover{background:var(--surface-2)}
+.btn:focus-visible,.icon-btn:focus-visible,.nav-item:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+/* Linear: kort är platta, 1 px linje, ingen skugga. Klarna: lite mjukare radie */
+.panel,.stat-card,.area-card,.table-panel{border-radius:var(--r-lg);border-color:var(--line)}
+.stat-card{min-height:0;padding:14px 16px}
+.stat-icon{width:26px;height:26px;border-radius:var(--r-sm)}
+.area-card:hover{border-color:var(--accent-line);box-shadow:none;background:var(--surface)}
+.case-row,.table-row{transition:background var(--dur-fast) var(--ease)}
+.case-row:hover,.table-row:hover,.simple-case:hover,button.todo-item:hover{background:var(--surface-2)}
+.mini-progress{height:4px;background:var(--surface-3)}
+
+/* Etiketter som pills */
+.status-badge,.due-badge{border-radius:var(--r-pill);padding:3px 8px;font-weight:var(--fw-medium)}
+.status-badge.blue i{background:var(--info-dot)}
+.status-badge.amber i{background:var(--warn-dot)}
+.status-badge.violet i{background:var(--violet-dot)}
+.status-badge.green i{background:var(--success-dot)}
+.nav-count{border-radius:var(--r-pill);border-color:var(--line);background:var(--surface);font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
+.nav-item.active .nav-count{border-color:var(--accent-line)}
+.demo-tag{border-radius:var(--r-pill);letter-spacing:.02em;font-weight:var(--fw-semibold)}
+
+/* Formulär */
+.searchbox,.filterbox{border-radius:var(--r-pill);border-color:var(--line);height:34px;padding:0 12px}
+.searchbox:focus-within{border-color:var(--text-4)}
+.modal{border-radius:16px;padding:24px}
+.modal input,.modal select,.field-label select,.field-label input{border-radius:var(--r-md)}
+.modal input:focus,.modal select:focus,.field-label select:focus,.field-label input:focus,.notes-panel textarea:focus{border-color:var(--accent-ink);box-shadow:0 0 0 3px var(--accent-soft)}
+
+/* Klarna: vänliga tomma lägen */
+.empty-state{gap:6px;padding:40px 16px;text-align:center}
+.empty-icon{width:48px;height:48px;background:var(--accent-soft);color:var(--accent-ink);margin-bottom:6px}
+.empty-state b{font-size:14px;color:var(--text);font-weight:var(--fw-semibold)}
+.empty-state p{max-width:320px;line-height:1.5}
+.empty-state .btn{margin-top:8px}
+.coming-soon h2{font-weight:var(--fw-semibold)}
+
+/* Tips och notiser i accentens mjuka ton */
+.tip-card{background:var(--accent-soft);border-color:var(--accent-line)}
+.tip-icon{color:var(--accent-ink)}
+.toast svg{color:var(--accent)}
+.stage{background:transparent}.stage:hover{background:var(--surface-2);border-color:transparent}.stage.done{color:var(--text-2)}

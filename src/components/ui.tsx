@@ -37,6 +37,14 @@ export function Stat({ icon: Icon, label, value, sub, tone }: { icon: LucideIcon
   )
 }
 
-export function Empty({ text }: { text: string }) {
-  return <div className="empty-state"><div className="empty-icon"><Search size={18} aria-hidden="true" /></div><p>{text}</p></div>
+/** Tomt läge: säg vad som hänt, vad användaren kan göra, och erbjud nästa steg. */
+export function Empty({ title, text, icon: Icon = Search, action }: { title: string; text: string; icon?: LucideIcon; action?: { label: string; onClick: () => void } }) {
+  return (
+    <div className="empty-state">
+      <div className="empty-icon"><Icon size={20} aria-hidden="true" /></div>
+      <b>{title}</b>
+      <p>{text}</p>
+      {action && <button className="btn secondary" onClick={action.onClick}>{action.label}</button>}
+    </div>
+  )
 }
