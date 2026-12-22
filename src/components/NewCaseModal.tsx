@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Plus, ShieldCheck, X } from 'lucide-react'
 import { CASE_AREAS } from '../areas'
+import { GlassLayer } from '../glass/GlassLayer'
 import { addDays, toIsoDate } from '../domain/dates'
 import { PRIORITIES, type Priority } from '../domain/types'
 
@@ -27,7 +28,8 @@ export function NewCaseModal({ defaultArea, onClose, onCreate }: { defaultArea?:
 
   return (
     <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
-      <form className="modal" role="dialog" aria-modal="true" aria-labelledby="new-case-title" onSubmit={submit}>
+      <form className="modal glass" role="dialog" aria-modal="true" aria-labelledby="new-case-title" onSubmit={submit}>
+        <GlassLayer />
         <div className="modal-head">
           <div><div className="eyebrow">NYTT ARBETSÄRENDE</div><h2 id="new-case-title">Skapa ärende</h2></div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Stäng"><X size={18} /></button>

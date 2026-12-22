@@ -13,11 +13,10 @@
 .brand-name{font-weight:var(--fw-semibold);letter-spacing:-.01em;font-size:14px}
 .nav-item{height:32px;font-size:var(--fs-md);border-radius:var(--r-sm);transition:background var(--dur-fast) var(--ease)}
 .main-nav{gap:1px}
-.sidebar{background:var(--bg);padding:14px 10px 10px}
+.sidebar{padding:14px 10px 10px}
 .brand{padding:0 6px 18px;min-height:38px}
 .section-label{margin-top:18px}
-.topbar{height:48px;background:var(--topbar-bg)}
-@media(min-width:1051px){.topbar{padding:0 28px}.content{padding:28px 36px 48px}}
+@media(min-width:1051px){.content{padding:28px 36px 48px}}
 .text-btn{white-space:nowrap}
 
 /* Klarna: pill-knappar, tydlig primär CTA i rosa med mörk text */

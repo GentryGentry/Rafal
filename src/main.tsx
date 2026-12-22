@@ -5,6 +5,7 @@ import App from './App'
 import './theme/tokens.css'
 import './styles.css'
 import './theme/theme.css'
+import './theme/glass.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode><App /></StrictMode>,

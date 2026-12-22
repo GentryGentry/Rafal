@@ -3,6 +3,7 @@ import { CheckCircle2, ChevronRight, CircleHelp, RotateCcw } from 'lucide-react'
 import { NewCaseModal, type NewCaseInput } from './components/NewCaseModal'
 import { Sidebar } from './components/Sidebar'
 import { filterCases, nextCaseId, sortCases, type SortKey } from './domain/cases'
+import { GlassLayer } from './glass/GlassLayer'
 import { createSeedCases } from './domain/seed'
 import { loadCases, saveCases } from './domain/storage'
 import type { CaseItem, Status } from './domain/types'
@@ -75,7 +76,8 @@ export default function App() {
     <div className="app-shell">
       <Sidebar active={nav} open={sidebar} openCount={openCount} onToggle={() => setSidebar(!sidebar)} onNavigate={navigate} />
       <main className="main-area">
-        <header className="topbar">
+        <header className="topbar glass">
+          <GlassLayer />
           <div className="breadcrumbs"><span>Arbetsrum</span><ChevronRight size={14} aria-hidden="true" /><b>{nav}</b>{activeCase && <><ChevronRight size={14} aria-hidden="true" /><b>{activeCase.id}</b></>}</div>
           <div className="top-actions">
             <div className="demo-tag"><span aria-hidden="true" /> DEMO · FIKTIVA DATA</div>
@@ -86,7 +88,7 @@ export default function App() {
         <div className="content">{page}</div>
       </main>
       {showNew && <NewCaseModal defaultArea={nav} onClose={closeModal} onCreate={createCase} />}
-      {toast && <div className="toast" role="status"><CheckCircle2 size={16} aria-hidden="true" />{toast}</div>}
+      {toast && <div className="toast glass" role="status"><GlassLayer /><CheckCircle2 size={16} aria-hidden="true" />{toast}</div>}
     </div>
   )
 }

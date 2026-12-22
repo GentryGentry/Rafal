@@ -1,0 +1,71 @@
+/*
+ * Liquid Glass. Läses sist.
+ * Glas är ett eget lager för navigation och dialoger som svävar ovanpå innehållet.
+ * Kort, tabeller och elevtext är alltid täckande (se docs/design/README.md).
+ */
+
+/* Mjukt färgljus bakom allt: utan något att bryta syns inget glas */
+.app-shell{background:transparent;isolation:isolate}
+.app-shell::before{content:'';position:fixed;inset:0;z-index:-1;background:var(--ambient),var(--bg)}
+
+/* Materialet */
+.glass{--glass-radius:var(--r-glass);border-radius:var(--glass-radius);border:0;background:none;box-shadow:var(--glass-shadow)}
+.glass-layer{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none}
+/* Oskärpan tonar ut vid lagrets kant så att skarp text lyser igenom. Därför är lagret 30 px större och beskärs */
+.glass-layer::before{content:'';position:absolute;inset:-30px;clip-path:inset(30px round var(--glass-radius));background:var(--glass-tint);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6)}
+.glass-layer.refract{background:var(--glass-rim)}
+.glass-layer.refract::before{content:none}
+.glass-layer::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:var(--glass-edge)}
+.glass-flood{flood-color:var(--glass-tint)}
+.glass-defs{position:absolute}
+
+/* Sidomeny: svävande panel */
+.sidebar.glass{top:12px;height:calc(100vh - 24px);height:calc(100dvh - 24px);margin:12px 0 12px 12px;z-index:6}
+.sidebar .main-nav{overflow-y:auto;min-height:0;padding:2px;margin:-2px}
+.sidebar .workspace-label,.sidebar .brand-sub,.sidebar .profile,.sidebar .profile-info span,.sidebar .icon-btn{color:var(--text-2)}
+.sidebar .profile{border-color:var(--glass-line)}
+.sidebar.collapsed .brand{flex-direction:column;padding:0 0 14px}.sidebar.collapsed .sidebar-toggle{margin:0}
+.sidebar.collapsed .nav-item{justify-content:center;padding:0}
+.nav-item{border-radius:var(--r-pill)}
+.nav-item:hover,.glass .icon-btn:hover{background:var(--glass-hover)}
+.nav-item.active{background:var(--glass-active);box-shadow:var(--glass-pill-edge)}
+.nav-soon{background:var(--glass-hover);color:var(--text-2)}
+
+/* Toppfält: svävande kapsel som innehållet rullar under */
+.topbar.glass{top:12px;height:48px;width:calc(100% - 72px);max-width:1120px;margin:12px auto 0;padding:0 10px 0 20px;--glass-radius:var(--r-pill);z-index:5}
+.topbar .breadcrumbs,.topbar .icon-btn{color:var(--text-2)}
+.topbar .icon-btn{border-radius:var(--r-pill)}
+
+/* Dialog och notis */
+.modal.glass{position:relative;isolation:isolate;--glass-rim:var(--glass-rim-thick);--glass-tint:var(--glass-tint-thick);--glass-shadow:var(--glass-shadow-pop)}
+.modal .eyebrow,.modal label,.modal .icon-btn{color:var(--text-2)}
+.toast.glass{--glass-radius:var(--r-pill);--glass-tint:var(--glass-tint-dark);--glass-rim:var(--glass-rim-dark);--glass-edge:var(--glass-edge-dark)}
+
+/* Primärknapp: färgat glas. Bara ljuskant, ingen genomskinlighet, så texten håller kontrasten */
+.btn.primary{box-shadow:var(--glass-pill-edge)}
+
+.btn:focus-visible,.icon-btn:focus-visible,.nav-item:focus-visible{box-shadow:var(--focus-ring)}
+
+@media(max-width:1050px){.topbar.glass{width:calc(100% - 50px)}}
+@media(max-width:760px){
+  /* clip i stället för hidden: hidden gör ytan till egen rullcontainer och då slutar toppfältet följa med */
+  .main-area{overflow-x:clip}
+  .sidebar.glass,.sidebar.glass:not(.collapsed){width:52px;top:8px;height:calc(100vh - 16px);height:calc(100dvh - 16px);margin:8px 0 8px 8px;padding:10px 6px}
+  .sidebar .brand{padding:0 6px 14px}
+  .topbar.glass{top:8px;margin-top:8px;width:calc(100% - 20px);padding:0 8px 0 16px}
+  .content{padding-left:10px;padding-right:10px}
+}
+
+/* Täckande ytor när glaset inte stöds eller när användaren har bett om det */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass-layer::before{background:var(--glass-solid)}
+  .toast .glass-layer::before{background:var(--ink)}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  .app-shell::before{background:var(--bg)}
+  .glass-layer,.glass-layer.refract{background:var(--glass-solid);backdrop-filter:none!important}
+  .glass-layer::before{content:none}
+  .toast .glass-layer,.toast .glass-layer.refract{background:var(--ink)}
+  .glass-layer::after{box-shadow:inset 0 0 0 1px var(--text-3)}
+}
+@media(forced-colors:active){.glass{border:1px solid CanvasText}}
