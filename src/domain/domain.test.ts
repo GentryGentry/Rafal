@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { filterCases, followUpState, nextCaseId, sortCases, upcomingFollowUps } from './cases'
 import { daysUntil, formatDue, toIsoDate } from './dates'
 import { createSeedCases } from './seed'
-import { loadCases, sanitizeCase, STORAGE_KEY } from './storage'
+import { loadWorkspace, sanitizeCase, STORAGE_KEY } from './storage'
 import type { CaseItem } from './types'
 
 const NOW = new Date(2026, 11, 7, 22, 30) // sen kväll: fångar UTC-buggar
@@ -70,13 +70,13 @@ describe('ärenden', () => {
 
 describe('lagring', () => {
   it('ger exempeldata vid tom eller trasig lagring', () => {
-    expect(loadCases(memoryStorage(), NOW)).toHaveLength(6)
-    expect(loadCases(memoryStorage({ [STORAGE_KEY]: '{trasig' }), NOW)).toHaveLength(6)
+    expect(loadWorkspace(memoryStorage(), NOW).cases).toHaveLength(6)
+    expect(loadWorkspace(memoryStorage({ [STORAGE_KEY]: '{trasig' }), NOW).cases).toHaveLength(6)
   })
   it('migrerar version 1-data och lagar bokstavliga \\n', () => {
     const v1 = [{ id: 'SP-001', title: 'Gammalt', status: 'Pågår', priority: 'Hög', updated: 'Idag', phase: 99, notes: 'a\\n\\nb', questions: [] }]
     const storage = memoryStorage({ 'sph-cases': JSON.stringify(v1) })
-    const [c] = loadCases(storage, NOW)
+    const [c] = loadWorkspace(storage, NOW).cases
     expect(c.notes).toBe('a\n\nb')
     expect(c.phase).toBe(7)
     expect(c.followUpDate).toBeNull()

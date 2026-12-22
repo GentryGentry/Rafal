@@ -35,7 +35,8 @@ npm run preview
 - Ärendepanel med process, anteckningar, nästa steg och stödfrågor.
 - Ändra ärendestatus och prioritet.
 - Arbetsområden för kartläggning, stödinsatser, handledning, elevhälsa, läs/skriv, matematik och skolutveckling.
-- Lokal lagring i webbläsaren med versionerat format och migrering från 1.0.
+- Datamodell för elever, mål, mättillfällen, stödinsatser och påminnelser. Sidorna för dem är inte byggda ännu.
+- Lokal lagring i webbläsaren med versionerat format och migrering från 1.0 och 1.1. Data som inte går att läsa kopieras till `sph-data-backup` innan den ersätts.
 - Fiktiva exempeldata som kan återställas.
 
 ## Viktigt om data och säkerhet
@@ -55,7 +56,7 @@ Innan verklig verksamhetsanvändning krävs bland annat beslut från huvudman/IT
 ## Vidareutveckling
 
 Nästa rimliga steg är:
-1. Separera ärenden, uppgifter, möten och dokument som datamodeller.
+1. Bygga elevprofil och stödinsatser på datamodellen i `src/domain/types.ts`.
 2. Införa inloggning och organisations-/teamstruktur.
 3. Byta lokal lagring mot godkänd backend.
 4. Lägga till versionshanterade mallar och export.

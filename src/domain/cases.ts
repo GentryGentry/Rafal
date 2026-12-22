@@ -1,17 +1,11 @@
-import { daysUntil } from './dates'
+import { dueState, type DueState } from './dates'
 import type { CaseItem, Priority, Status } from './types'
 
-/** Hur många dagar innan uppföljningsdatum som en påminnelse ska börja synas. */
-export const REMINDER_LEAD_DAYS = 14
-
-export type FollowUpState = 'overdue' | 'due-soon' | 'planned' | 'none'
+export type FollowUpState = DueState | 'none'
 
 export function followUpState(c: CaseItem, now: Date = new Date()): FollowUpState {
   if (c.status === 'Avslutat' || !c.followUpDate) return 'none'
-  const d = daysUntil(c.followUpDate, now)
-  if (d < 0) return 'overdue'
-  if (d <= REMINDER_LEAD_DAYS) return 'due-soon'
-  return 'planned'
+  return dueState(c.followUpDate, now)
 }
 
 /** Ärenden som kräver uppmärksamhet: försenade först, sedan närmast förfallodatum. */

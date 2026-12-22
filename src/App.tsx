@@ -4,16 +4,17 @@ import { NewCaseModal, type NewCaseInput } from './components/NewCaseModal'
 import { Sidebar } from './components/Sidebar'
 import { filterCases, nextCaseId, sortCases, type SortKey } from './domain/cases'
 import { GlassLayer } from './glass/GlassLayer'
-import { createSeedCases } from './domain/seed'
-import { loadCases, saveCases } from './domain/storage'
-import type { CaseItem, Status } from './domain/types'
+import { createSeedWorkspace } from './domain/seed'
+import { loadWorkspace, saveWorkspace } from './domain/storage'
+import { LOCAL_OWNERSHIP, type CaseItem, type Status, type Workspace } from './domain/types'
 import { AreaPage } from './views/AreaPage'
 import { CaseDetail } from './views/CaseDetail'
 import { CasesPage } from './views/CasesPage'
 import { Dashboard } from './views/Dashboard'
 
 export default function App() {
-  const [cases, setCases] = useState<CaseItem[]>(() => loadCases())
+  const [workspace, setWorkspace] = useState<Workspace>(() => loadWorkspace())
+  const { cases } = workspace
   const [nav, setNav] = useState('Översikt')
   const [selected, setSelected] = useState<string | null>(null)
   const [query, setQuery] = useState('')
@@ -24,7 +25,6 @@ export default function App() {
   const [toast, setToast] = useState('')
   const toastTimer = useRef<number | undefined>(undefined)
 
-  useEffect(() => { saveCases(cases) }, [cases])
   useEffect(() => () => window.clearTimeout(toastTimer.current), [])
 
   const activeCase = cases.find((c) => c.id === selected) ?? null
@@ -38,6 +38,14 @@ export default function App() {
     toastTimer.current = window.setTimeout(() => setToast(''), 2600)
   }, [])
 
+  useEffect(() => {
+    if (!saveWorkspace(workspace)) notify('Ändringen kunde inte sparas i webbläsaren')
+  }, [workspace, notify])
+
+  function setCases(change: (prev: CaseItem[]) => CaseItem[]) {
+    setWorkspace((prev) => ({ ...prev, cases: change(prev.cases) }))
+  }
+
   function navigate(label: string) { setNav(label); setSelected(null) }
 
   function updateCase(id: string, patch: Partial<CaseItem>) {
@@ -47,15 +55,15 @@ export default function App() {
   function createCase(input: NewCaseInput) {
     const id = nextCaseId(cases)
     const item: CaseItem = {
-      id, ...input, status: 'Pågår', owner: 'Jag', updatedAt: new Date().toISOString(), next: 'Planera nästa steg', phase: 0,
+      id, ...LOCAL_OWNERSHIP, studentId: null, ...input, status: 'Pågår', owner: 'Jag', updatedAt: new Date().toISOString(), next: 'Planera nästa steg', phase: 0,
       notes: '', questions: ['Vad är den aktuella frågeställningen?', 'Vad fungerar redan bra?', 'Vilket underlag behöver samlas in?'],
     }
     setCases((prev) => [item, ...prev]); setShowNew(false); setSelected(id); notify('Ärendet skapades')
   }
 
   function resetDemo() {
-    if (!window.confirm('Ersätta alla ärenden med exempeldata? Dina ändringar försvinner.')) return
-    setCases(createSeedCases()); setSelected(null); notify('Exempeldata återställdes')
+    if (!window.confirm('Ersätta allt innehåll med exempeldata? Dina ändringar försvinner.')) return
+    setWorkspace(createSeedWorkspace()); setSelected(null); notify('Exempeldata återställdes')
   }
 
   const closeModal = useCallback(() => setShowNew(false), [])

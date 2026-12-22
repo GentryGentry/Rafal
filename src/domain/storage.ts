@@ -1,74 +1,82 @@
-import { createSeedCases } from './seed'
-import { PRIORITIES, STAGES, STATUSES, type CaseItem } from './types'
+import { sanitizeWorkspace } from './sanitize'
+import { createSeedWorkspace } from './seed'
+import type { Workspace } from './types'
+
+export { sanitizeCase } from './sanitize'
 
 export const STORAGE_KEY = 'sph-data'
+export const BACKUP_KEY = 'sph-data-backup'
 const LEGACY_KEY = 'sph-cases'
-export const SCHEMA_VERSION = 2
 
-type StoredData = { version: number; cases: CaseItem[] }
+/** 1: lista med ärenden under LEGACY_KEY. 2: { cases }. 3: hela arbetsytan. */
+export const SCHEMA_VERSION = 3
 
-function isString(v: unknown): v is string {
-  return typeof v === 'string'
-}
-
-/** Validerar ett ärende och fyller i rimliga standardvärden. Returnerar null om posten är oanvändbar. */
-export function sanitizeCase(raw: unknown, now: Date = new Date()): CaseItem | null {
-  if (!raw || typeof raw !== 'object') return null
-  const r = raw as Record<string, unknown>
-  if (!isString(r.id) || !isString(r.title)) return null
-  const phase = typeof r.phase === 'number' ? Math.min(Math.max(Math.round(r.phase), 0), STAGES.length - 1) : 0
-  return {
-    id: r.id,
-    title: r.title,
-    area: isString(r.area) ? r.area : 'Kartläggning',
-    grade: isString(r.grade) ? r.grade : 'Ej angiven',
-    status: (STATUSES as readonly string[]).includes(r.status as string) ? (r.status as CaseItem['status']) : 'Pågår',
-    priority: (PRIORITIES as readonly string[]).includes(r.priority as string) ? (r.priority as CaseItem['priority']) : 'Normal',
-    owner: isString(r.owner) ? r.owner : 'Jag',
-    // Version 1 sparade "Idag"/"28 nov" som text – det går inte att tolka säkert, så vi sätter migreringstidpunkten.
-    updatedAt: isString(r.updatedAt) && !Number.isNaN(Date.parse(r.updatedAt)) ? r.updatedAt : now.toISOString(),
-    followUpDate: isString(r.followUpDate) && /^\d{4}-\d{2}-\d{2}$/.test(r.followUpDate) ? r.followUpDate : null,
-    next: isString(r.next) ? r.next : '',
-    phase,
-    // Version 1 skrev bokstavligt "\n" i stället för radbrytning.
-    notes: isString(r.notes) ? r.notes.replaceAll('\\n', '\n') : '',
-    questions: Array.isArray(r.questions) ? r.questions.filter(isString) : [],
-  }
-}
-
-function sanitizeList(raw: unknown, now: Date): CaseItem[] | null {
-  if (!Array.isArray(raw)) return null
-  return raw.map((c) => sanitizeCase(c, now)).filter((c): c is CaseItem => c !== null)
-}
-
-export function loadCases(storage: Storage = localStorage, now: Date = new Date()): CaseItem[] {
+function read(storage: Storage, key: string): string | null {
   try {
-    const current = storage.getItem(STORAGE_KEY)
-    if (current) {
-      const parsed = JSON.parse(current) as Partial<StoredData>
-      const cases = sanitizeList(parsed.cases, now)
-      if (cases) return cases
-    }
-    const legacy = storage.getItem(LEGACY_KEY)
-    if (legacy) {
-      const cases = sanitizeList(JSON.parse(legacy), now)
-      if (cases) {
-        saveCases(cases, storage)
-        storage.removeItem(LEGACY_KEY)
-        return cases
-      }
-    }
+    return storage.getItem(key)
   } catch {
-    // Trasig JSON: fall tillbaka på exempeldata i stället för att krascha appen.
+    return null
   }
-  return createSeedCases(now)
 }
 
-export function saveCases(cases: CaseItem[], storage: Storage = localStorage): void {
-  const data: StoredData = { version: SCHEMA_VERSION, cases }
+function write(storage: Storage, key: string, value: string): boolean {
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(data))
+    storage.setItem(key, value)
+    return true
   } catch {
     // Kvoten full eller privat läge – appen ska fortsätta fungera i minnet.
+    return false
   }
+}
+
+function parse(json: string): unknown {
+  try {
+    return JSON.parse(json)
+  } catch {
+    return undefined
+  }
+}
+
+/** Version 1 skrev bokstavligt "\n" i stället för radbrytning i anteckningar. */
+function upgradeLegacy(raw: unknown): unknown {
+  if (!Array.isArray(raw)) return undefined
+  return {
+    cases: raw.map((c) => (typeof c?.notes === 'string' ? { ...c, notes: c.notes.replaceAll('\\n', '\n') } : c)),
+  }
+}
+
+const LISTS = ['cases', 'students', 'goals', 'measurements', 'interventions', 'reminders'] as const
+
+/** Sant om kontrollen tog bort hela poster, eller om datan kommer från en nyare version av appen. */
+function lostData(raw: unknown, result: Workspace): boolean {
+  const r = raw as Record<string, unknown>
+  if (typeof r.version === 'number' && r.version > SCHEMA_VERSION) return true
+  return LISTS.some((key) => Array.isArray(r[key]) && r[key].length > result[key].length)
+}
+
+export function loadWorkspace(storage: Storage = localStorage, now: Date = new Date()): Workspace {
+  const current = read(storage, STORAGE_KEY)
+  if (current) {
+    const raw = parse(current)
+    const workspace = sanitizeWorkspace(raw, now)
+    // Appen sparar direkt efter start och skriver då över originalet, så kopian måste tas här.
+    if (!workspace || lostData(raw, workspace)) write(storage, BACKUP_KEY, current)
+    if (workspace) return workspace
+  }
+
+  const legacy = read(storage, LEGACY_KEY)
+  if (legacy) {
+    const raw = upgradeLegacy(parse(legacy))
+    const workspace = sanitizeWorkspace(raw, now)
+    const intact = workspace !== null && !lostData(raw, workspace)
+    // Den gamla nyckeln tas bara bort när allt i den är sparat i det nya formatet.
+    if (workspace && saveWorkspace(workspace, storage) && intact) storage.removeItem(LEGACY_KEY)
+    if (workspace) return workspace
+  }
+  return createSeedWorkspace(now)
+}
+
+/** Returnerar false om webbläsaren inte kunde spara. */
+export function saveWorkspace(workspace: Workspace, storage: Storage = localStorage): boolean {
+  return write(storage, STORAGE_KEY, JSON.stringify({ version: SCHEMA_VERSION, ...workspace }))
 }

@@ -25,6 +25,22 @@ function parseIsoDate(iso: IsoDate): Date {
   return new Date(y, m - 1, d)
 }
 
+/** Sant bara för datum som finns, så "2026-02-31" avvisas. */
+export function isIsoDate(v: unknown): v is IsoDate {
+  return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && toIsoDate(parseIsoDate(v)) === v
+}
+
+/** Hur många dagar innan ett datum som en påminnelse ska börja synas. */
+export const REMINDER_LEAD_DAYS = 14
+
+export type DueState = 'overdue' | 'due-soon' | 'planned'
+
+export function dueState(iso: IsoDate, now: Date = new Date()): DueState {
+  const d = daysUntil(iso, now)
+  if (d < 0) return 'overdue'
+  return d <= REMINDER_LEAD_DAYS ? 'due-soon' : 'planned'
+}
+
 /** Antal hela dagar från idag till datumet. Negativt = passerat. */
 export function daysUntil(iso: IsoDate, now: Date = new Date()): number {
   return Math.round((startOfDay(parseIsoDate(iso)) - startOfDay(now)) / DAY)
