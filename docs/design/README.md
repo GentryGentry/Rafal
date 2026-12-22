@@ -34,7 +34,7 @@ Nytt glaselement: sätt klassen `glass`, lägg `<GlassLayer />` som första barn
 
 ## Namn och logga
 
-Appen heter **DASH**. Loggan är ett D med ett streck (dash) som går framåt, i `src/logo.svg`. Samma fil används i menyn och som flikikon.
+Appen heter **DASH**. Loggan är fyra rutor, som på en dashboard, som formar ett D. Den fjärde rutan har appens rosa accent. Filen är `src/logo.svg`. Samma fil används i menyn och som flikikon.
 
 ## Filer
 
