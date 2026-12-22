@@ -11,15 +11,25 @@ const LEGACY_KEY = 'sph-cases'
 /** 1: lista med ärenden under LEGACY_KEY. 2: { cases }. 3: hela arbetsytan. */
 export const SCHEMA_VERSION = 3
 
-function read(storage: Storage, key: string): string | null {
+/** Själva åtkomsten kan kasta fel, t.ex. när kakor är blockerade eller appen visas inbäddad. */
+function browserStorage(): Storage | null {
   try {
-    return storage.getItem(key)
+    return localStorage
   } catch {
     return null
   }
 }
 
-function write(storage: Storage, key: string, value: string): boolean {
+function read(storage: Storage | null, key: string): string | null {
+  try {
+    return storage?.getItem(key) ?? null
+  } catch {
+    return null
+  }
+}
+
+function write(storage: Storage | null, key: string, value: string): boolean {
+  if (!storage) return false
   try {
     storage.setItem(key, value)
     return true
@@ -54,7 +64,7 @@ function lostData(raw: unknown, result: Workspace): boolean {
   return LISTS.some((key) => Array.isArray(r[key]) && r[key].length > result[key].length)
 }
 
-export function loadWorkspace(storage: Storage = localStorage, now: Date = new Date()): Workspace {
+export function loadWorkspace(storage: Storage | null = browserStorage(), now: Date = new Date()): Workspace {
   const current = read(storage, STORAGE_KEY)
   if (current) {
     const raw = parse(current)
@@ -70,13 +80,13 @@ export function loadWorkspace(storage: Storage = localStorage, now: Date = new D
     const workspace = sanitizeWorkspace(raw, now)
     const intact = workspace !== null && !lostData(raw, workspace)
     // Den gamla nyckeln tas bara bort när allt i den är sparat i det nya formatet.
-    if (workspace && saveWorkspace(workspace, storage) && intact) storage.removeItem(LEGACY_KEY)
+    if (workspace && saveWorkspace(workspace, storage) && intact) storage?.removeItem(LEGACY_KEY)
     if (workspace) return workspace
   }
   return createSeedWorkspace(now)
 }
 
 /** Returnerar false om webbläsaren inte kunde spara. */
-export function saveWorkspace(workspace: Workspace, storage: Storage = localStorage): boolean {
+export function saveWorkspace(workspace: Workspace, storage: Storage | null = browserStorage()): boolean {
   return write(storage, STORAGE_KEY, JSON.stringify({ version: SCHEMA_VERSION, ...workspace }))
 }

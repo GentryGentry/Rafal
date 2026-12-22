@@ -1,0 +1,55 @@
+/* Elevsidor: lista, profil, mål och graf */
+.student-cols{grid-template-columns:minmax(130px,1.2fr) minmax(140px,2fr) 100px 110px 20px}
+.student-num{font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
+.mobile-only{display:none}
+.check-row{display:flex;align-items:center;gap:8px;font-size:var(--fs-md);color:var(--text-2);margin-bottom:12px}
+.check-row input{accent-color:var(--accent-ink)}
+.student-grid{align-items:start}
+.goal-list,.student-side{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.student-side .simple-case{flex-wrap:wrap;gap:6px}
+.student-side .simple-case>div{flex:1 0 100%}
+.student-side .simple-case .row-chevron,.student-side .simple-case>svg{margin-left:auto}
+.confirm-text{font-size:var(--fs-md);line-height:1.5;color:var(--text-2);margin:0}
+.goal-card .btn{margin-top:14px}
+.goal-latest{margin:0 0 8px;font-size:var(--fs-md);color:var(--text-2)}
+.goal-latest b{font-size:24px;font-weight:var(--fw-semibold);letter-spacing:var(--tracking-tight);color:var(--text)}
+.goal-latest span{margin-left:10px;color:var(--text-3)}
+.field-label textarea,.modal textarea{border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);padding:8px 9px;font-size:var(--fs-md);font-weight:var(--fw-regular);line-height:1.5;color:var(--text);resize:vertical;outline:none;width:100%}
+.field-label textarea:focus,.modal textarea:focus{border-color:var(--accent-ink);box-shadow:0 0 0 3px var(--accent-soft)}
+.field-error{font-size:var(--fs-sm);color:var(--danger-ink);margin:6px 0 0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.measure-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:var(--fs-sm)}
+.measure-table th{position:relative;text-align:left;font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--text-3);padding:6px 10px 6px 0}
+.measure-table td{border-top:1px solid var(--line-subtle);padding:7px 10px 7px 0;vertical-align:top;line-height:1.5;color:var(--text-2);overflow-wrap:anywhere}
+.measure-table .date{white-space:nowrap}
+.measure-table .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:18px}
+.measure-table .actions{white-space:nowrap;text-align:right;padding:2px 0}
+.measure-table .actions .icon-btn{display:inline-grid}
+
+.progress-chart{position:relative;min-height:190px;margin:4px 0}
+.progress-chart svg{display:block;touch-action:pan-y}
+.chart-grid{stroke:var(--line-subtle)}
+.chart-baseline{stroke:var(--text-4)}
+.chart-target{stroke:var(--text);stroke-dasharray:5 4}
+.chart-crosshair{stroke:var(--text-4)}
+.chart-line{fill:none;stroke:var(--chart-1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart-point{fill:var(--chart-1);stroke:var(--surface);stroke-width:2}
+.chart-tick,.chart-label{font-size:11px;fill:var(--text-3);font-variant-numeric:tabular-nums}
+.chart-label.strong{fill:var(--text);font-weight:var(--fw-semibold)}
+.chart-tooltip{position:absolute;transform:translateX(-50%);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:5px 9px;font-size:var(--fs-sm);color:var(--text-2);white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px var(--shadow-pop-color)}
+.chart-tooltip b{color:var(--text)}
+.chart-tooltip span{display:block;color:var(--text-3);font-size:var(--fs-xs)}
+
+@media(max-width:1050px){.student-cols{grid-template-columns:minmax(110px,1.2fr) minmax(120px,2fr) 90px 100px 20px}.table-row.student-cols>.table-area,.table-row.student-cols>.updated,.table-head.student-cols span{display:block}}
+@media(max-width:760px){
+  .student-cols{grid-template-columns:minmax(0,1fr) auto 16px}
+  .table-row.student-cols>.table-area,.table-row.student-cols>.updated{display:none}
+  .mobile-only{display:inline}
+  .measure-table,.measure-table tbody{display:block}.measure-table thead{display:none}
+  .measure-table tr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;border-top:1px solid var(--line-subtle);padding:6px 0}
+  .measure-table td{border:0;padding:0 10px 0 0}
+  .measure-table .num{text-align:left;font-weight:var(--fw-semibold)}
+  .measure-table .actions{grid-column:3;grid-row:1;padding:0}
+  .measure-table td:not(.date,.num,.actions){grid-column:1/-1;grid-row:2}
+}

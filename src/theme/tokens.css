@@ -68,6 +68,9 @@
   --success-soft: #e8f5ee;
   --success-line: #cfe9db;
 
+  /* Diagram. En serie = en färg. Skild från statusfärgerna, som betyder något annat */
+  --chart-1: #4c5fd5;
+
   /* Former – Klarna-rundat, men Linear-tätt */
   --r-xs: 4px;
   --r-sm: 6px;

@@ -54,6 +54,11 @@ export function formatShortDate(iso: IsoDate): string {
   return parseIsoDate(iso).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' })
 }
 
+/** Med årtal, för historik som sträcker sig över läsår. */
+export function formatFullDate(iso: IsoDate): string {
+  return parseIsoDate(iso).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
 /** "Idag", "Igår", "3 dagar sedan" eller kort datum. */
 export function formatRelative(isoTimestamp: string, now: Date = new Date()): string {
   const diff = -daysUntil(isoTimestamp, now)
