@@ -1,5 +1,6 @@
 import { Activity, ClipboardList, LayoutDashboard, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { AREAS } from '../areas'
+import { GlassLayer } from '../glass/GlassLayer'
 
 const MAIN_NAV = [
   { label: 'Översikt', icon: LayoutDashboard },
@@ -20,7 +21,8 @@ export function Sidebar({ active, open, openCount, onToggle, onNavigate }: { act
     </button>
   )
   return (
-    <aside className={`sidebar ${open ? '' : 'collapsed'}`}>
+    <aside className={`sidebar glass ${open ? '' : 'collapsed'}`}>
+      <GlassLayer refract={false} />
       <div className="brand">
         <div className="brand-mark"><Activity size={18} aria-hidden="true" /></div>
         {open && <div><div className="brand-name">pedagogisk hub</div><div className="brand-sub">ARBETSRUM</div></div>}

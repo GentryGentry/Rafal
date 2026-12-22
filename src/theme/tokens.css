@@ -30,7 +30,6 @@
   --surface: #ffffff;
   --surface-2: #f3f2ef;
   --surface-3: #ebeae6;
-  --topbar-bg: rgba(247, 246, 243, 0.85);
   --line: #e6e4df;
   --line-subtle: #efeeea;
 
@@ -81,6 +80,28 @@
   --shadow-pop-color: rgba(23, 23, 28, 0.16);
   --overlay: rgba(23, 23, 28, 0.36);
   --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-ink);
+
+  /* Liquid Glass – bara navigation, dialoger och notiser. Aldrig bakom elevtext. */
+  --r-glass: 20px;
+  --ambient:
+    radial-gradient(60vmax 50vmax at 0% 0%, rgba(255, 179, 199, 0.42), transparent 70%),
+    radial-gradient(50vmax 45vmax at 100% 10%, rgba(205, 196, 255, 0.4), transparent 70%),
+    radial-gradient(60vmax 50vmax at 15% 100%, rgba(255, 214, 178, 0.45), transparent 70%);
+  --glass-tint: rgba(255, 255, 255, 0.62);
+  --glass-tint-thick: rgba(255, 255, 255, 0.8);
+  --glass-tint-dark: rgba(23, 23, 28, 0.74);
+  --glass-rim: rgba(255, 255, 255, 0.2);
+  --glass-rim-thick: rgba(255, 255, 255, 0.5);
+  --glass-rim-dark: rgba(23, 23, 28, 0.62);
+  --glass-solid: #ffffff;
+  --glass-line: rgba(23, 23, 28, 0.1);
+  --glass-hover: rgba(23, 23, 28, 0.06);
+  --glass-active: rgba(255, 179, 199, 0.5);
+  --glass-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.55), inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(255, 255, 255, 0.7);
+  --glass-edge-dark: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  --glass-pill-edge: inset 0 1px 1px rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 1px 3px rgba(168, 23, 79, 0.16);
+  --glass-shadow: 0 0 0 0.5px rgba(23, 23, 28, 0.12), 0 8px 28px rgba(23, 23, 28, 0.1);
+  --glass-shadow-pop: 0 0 0 0.5px rgba(23, 23, 28, 0.16), 0 24px 70px rgba(23, 23, 28, 0.28);
 
   /* Rörelse */
   --ease: cubic-bezier(0.2, 0, 0, 1);

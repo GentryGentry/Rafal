@@ -17,10 +17,27 @@ Appen är ett arbetsverktyg som används hela dagen. Därför är **Linear stomm
 4. **Inga nya hex-värden i komponenter.** Allt går via `src/theme/tokens.css`.
 5. **Ton:** vänlig men saklig. Klarnas skämtsamma ton passar inte i elevhälsoärenden.
 
+## Liquid Glass
+
+Glas är ett eget lager för **navigation, dialoger och notiser** som svävar ovanpå innehållet. Det följer Apples egen regel: "Don't use Liquid Glass in the content layer" ([HIG, Materials](https://developer.apple.com/design/human-interface-guidelines/materials)).
+
+| Glas | Alltid täckande |
+|---|---|
+| Sidomeny, toppfält, dialog, notis | Kort, tabeller, elevtext, formulärfält |
+
+1. **Aldrig glas på glas.** Aktiv meny och primärknapp har bara färg och ljuskant, ingen egen oskärpa.
+2. **Text på glas är `--text` eller `--text-2`**, aldrig `--text-3`. Bakgrunden varierar när innehållet rullar.
+3. **Ljusbrytningen är en bonus.** Bara Chromium på dator ritar den. Safari, Firefox och pekskärmar får frostat glas, så inget får bygga på att linsen syns.
+4. **Respektera systemet.** `prefers-reduced-transparency` och `prefers-contrast: more` ger täckande ytor.
+
+Nytt glaselement: sätt klassen `glass`, lägg `<GlassLayer />` som första barn och ge elementet `position`, `z-index` och vid behov `--glass-radius`.
+
 ## Filer
 
 - `src/theme/tokens.css` – alla designtokens (färg, typografi, radier, djup, rörelse)
 - `src/styles.css` – layout, använder bara tokens
 - `src/theme/theme.css` – de medvetna formbesluten (pills, täthet, tomma lägen)
+- `src/theme/glass.css` – glasmaterialet och var det används
+- `src/glass/` – ljusbrytningen (linskarta och SVG-filter)
 
-Skärmbilder före och efter ligger i `fore/` och `efter/`.
+Skärmbilder på glaset ligger i `glas/`. Skärmbilder före och efter ligger i `fore/` och `efter/`.
