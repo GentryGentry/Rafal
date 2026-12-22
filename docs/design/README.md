@@ -32,6 +32,10 @@ Glas är ett eget lager för **navigation, dialoger och notiser** som svävar ov
 
 Nytt glaselement: sätt klassen `glass`, lägg `<GlassLayer />` som första barn och ge elementet `position`, `z-index` och vid behov `--glass-radius`.
 
+## Namn och logga
+
+Appen heter **DASH**. Loggan är fyra rutor, som på en dashboard, som formar ett D. Den fjärde rutan har appens rosa accent. Filen är `src/logo.svg`. Samma fil används i menyn och som flikikon.
+
 ## Filer
 
 - `src/theme/tokens.css` – alla designtokens (färg, typografi, radier, djup, rörelse)

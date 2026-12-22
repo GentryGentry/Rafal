@@ -1,4 +1,4 @@
-# Specialpedagogisk Hub 1.1
+# DASH 1.1
 
 En personlig prototyp för specialpedagogiskt arbete, byggd med React, TypeScript och Vite. Arkitekturen är avsedd att kunna utvecklas mot teamstöd senare.
 

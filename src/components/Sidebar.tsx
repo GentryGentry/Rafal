@@ -1,6 +1,8 @@
-import { Activity, ClipboardList, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Users } from 'lucide-react'
+import { ClipboardList, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Users } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { AREAS } from '../areas'
 import { GlassLayer } from '../glass/GlassLayer'
+import logo from '../logo.svg'
 
 const MAIN_NAV = [
   { label: 'Översikt', icon: LayoutDashboard },
@@ -9,7 +11,7 @@ const MAIN_NAV = [
 ]
 
 export function Sidebar({ active, open, openCount, onToggle, onNavigate }: { active: string; open: boolean; openCount: number; onToggle: () => void; onNavigate: (label: string) => void }) {
-  const item = (label: string, Icon: typeof Activity, extra?: React.ReactNode) => (
+  const item = (label: string, Icon: LucideIcon, extra?: React.ReactNode) => (
     <button
       key={label}
       className={`nav-item ${active === label ? 'active' : ''}`}
@@ -25,8 +27,8 @@ export function Sidebar({ active, open, openCount, onToggle, onNavigate }: { act
     <aside className={`sidebar glass ${open ? '' : 'collapsed'}`}>
       <GlassLayer refract={false} />
       <div className="brand">
-        <div className="brand-mark"><Activity size={18} aria-hidden="true" /></div>
-        {open && <div><div className="brand-name">pedagogisk hub</div><div className="brand-sub">ARBETSRUM</div></div>}
+        <img className="brand-mark" src={logo} alt="" />
+        {open && <div><div className="brand-name">DASH</div><div className="brand-sub">ARBETSRUM</div></div>}
         <button className="icon-btn sidebar-toggle" onClick={onToggle} aria-label={open ? 'Fäll in menyn' : 'Fäll ut menyn'} title={open ? 'Fäll in menyn' : 'Fäll ut menyn'}>
           {open ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
         </button>
