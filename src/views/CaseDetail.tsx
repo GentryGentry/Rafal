@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { ArrowLeft, Check, Copy, ListTodo, Plus, ShieldCheck, Sparkles, Target } from 'lucide-react'
+import { InterventionPanel } from '../components/InterventionList'
 import { DueBadge, StatusBadge } from '../components/ui'
 import { formatRelative } from '../domain/dates'
-import { PRIORITIES, STAGES, STATUSES, type CaseItem, type Priority, type Status, type Student } from '../domain/types'
+import { PRIORITIES, STAGES, STATUSES, type CaseItem, type Intervention, type Priority, type Status, type Student } from '../domain/types'
 
 const TABS = ['Översikt', 'Anteckningar', 'Reflektionsstöd'] as const
 
@@ -10,7 +11,19 @@ const REFLECTION_PROMPT =
   'Hjälp mig att resonera kring ett pedagogiskt ärende. Skilj mellan observerade fakta, hypoteser och frågor som behöver undersökas vidare. ' +
   'Föreslå relevanta pedagogiska nästa steg på individ-, grupp- och organisationsnivå utan att dra slutsatser om diagnos eller fatta beslut om stöd.'
 
-export function CaseDetail({ item, students, backLabel, onBack, onUpdate, onNotify }: { item: CaseItem; students: Student[]; backLabel: string; onBack: () => void; onUpdate: (p: Partial<CaseItem>) => void; onNotify: (msg: string) => void }) {
+type Props = {
+  item: CaseItem
+  students: Student[]
+  interventions: Intervention[]
+  backLabel: string
+  onBack: () => void
+  onSelectIntervention: (id: string) => void
+  onNewIntervention: () => void
+  onUpdate: (p: Partial<CaseItem>) => void
+  onNotify: (msg: string) => void
+}
+
+export function CaseDetail({ item, students, interventions, backLabel, onBack, onSelectIntervention, onNewIntervention, onUpdate, onNotify }: Props) {
   const [tab, setTab] = useState<(typeof TABS)[number]>('Översikt')
   const [questionDone, setQuestionDone] = useState<number[]>([])
   const [note, setNote] = useState('')
@@ -83,6 +96,7 @@ export function CaseDetail({ item, students, backLabel, onBack, onUpdate, onNoti
             <label className="field-label">Status<select value={item.status} onChange={(e) => onUpdate({ status: e.target.value as Status })}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></label>
             <label className="field-label">Prioritet<select value={item.priority} onChange={(e) => onUpdate({ priority: e.target.value as Priority })}>{PRIORITIES.map((p) => <option key={p}>{p}</option>)}</select></label>
           </section>
+          <InterventionPanel interventions={interventions} students={students} emptyText="Inga insatser är kopplade till ärendet." onSelect={onSelectIntervention} onNew={onNewIntervention} />
         </div>
       )}
 

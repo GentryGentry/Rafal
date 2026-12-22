@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterCases, followUpState, nextCaseId, sortCases, upcomingFollowUps } from './cases'
+import { filterCases, followUpState, nextCaseId, sortCases } from './cases'
 import { daysUntil, formatDue, toIsoDate } from './dates'
 import { createSeedCases } from './seed'
 import { loadWorkspace, sanitizeCase, STORAGE_KEY } from './storage'
@@ -43,10 +43,6 @@ describe('uppföljning', () => {
   })
   it('ignorerar avslutade ärenden', () => {
     expect(followUpState(base({ followUpDate: '2026-12-01', status: 'Avslutat' }), NOW)).toBe('none')
-  })
-  it('sorterar påminnelser med försenade först', () => {
-    const list = upcomingFollowUps(createSeedCases(NOW), NOW)
-    expect(list.map((c) => c.id)).toEqual(['SP-023', 'SP-021', 'SP-024', 'SP-022'])
   })
 })
 

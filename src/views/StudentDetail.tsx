@@ -2,18 +2,25 @@ import { useState } from 'react'
 import { Archive, ArchiveRestore, ArrowLeft, ChevronRight, Pencil, Plus, ShieldCheck, Target, Trash2 } from 'lucide-react'
 import { ProgressChart } from '../components/ProgressChart'
 import { GoalModal, MeasurementModal } from '../components/StudentForms'
+import { InterventionPanel } from '../components/InterventionList'
 import { DueBadge, Empty, StatusBadge } from '../components/ui'
 import { formatFullDate } from '../domain/dates'
 import { describeProgress, formatNumber, measurementsFor, MIN_POINTS_FOR_TREND, numericPoints } from '../domain/students'
-import type { CaseItem, Goal, Measurement, Student } from '../domain/types'
+import type { CaseItem, Goal, Intervention, Measurement, Student } from '../domain/types'
 
 type Props = {
   student: Student
   goals: Goal[]
   measurements: Measurement[]
   cases: CaseItem[]
+  /** Insatser som gäller eleven, själv eller i grupp. */
+  interventions: Intervention[]
+  students: Student[]
+  backLabel: string
   onBack: () => void
   onSelectCase: (id: string) => void
+  onSelectIntervention: (id: string) => void
+  onNewIntervention: () => void
   onSaveStudent: (s: Student) => void
   onSaveGoal: (g: Goal) => void
   onSaveMeasurement: (m: Measurement) => void
@@ -24,14 +31,14 @@ type Dialog = { kind: 'goal'; goal?: Goal } | { kind: 'measurement'; goal: Goal;
 
 const goalOrder = { Aktivt: 0, Uppnått: 1, Avslutat: 2 }
 
-export function StudentDetail({ student, goals, measurements, cases, onBack, onSelectCase, onSaveStudent, onSaveGoal, onSaveMeasurement, onDeleteMeasurement }: Props) {
+export function StudentDetail({ student, goals, measurements, cases, interventions, students, backLabel, onBack, onSelectCase, onSelectIntervention, onNewIntervention, onSaveStudent, onSaveGoal, onSaveMeasurement, onDeleteMeasurement }: Props) {
   const [dialog, setDialog] = useState<Dialog>(null)
   const close = () => setDialog(null)
   const ordered = [...goals].sort((a, b) => goalOrder[a.status] - goalOrder[b.status])
 
   return (
     <div className="page detail-page">
-      <button className="back-link" onClick={onBack}><ArrowLeft size={15} aria-hidden="true" /> Tillbaka till elever</button>
+      <button className="back-link" onClick={onBack}><ArrowLeft size={15} aria-hidden="true" /> Tillbaka till {backLabel}</button>
       <div className="detail-heading">
         <div><div className="eyebrow">ELEVPROFIL{student.archived && ' · ARKIVERAD'}</div><h1>{student.alias}</h1><p className="lead">{student.grade}</p></div>
         <div className="detail-actions">
@@ -63,6 +70,7 @@ export function StudentDetail({ student, goals, measurements, cases, onBack, onS
               onSave={(text) => onSaveStudent({ ...student, developmentAreas: [...new Set(text.split(',').map((a) => a.trim()).filter(Boolean))] })} />
             <DraftField label="Årskurs / grupp" value={student.grade} placeholder="Ex. Årskurs 4" onSave={(grade) => onSaveStudent({ ...student, grade: grade || 'Ej angiven' })} />
           </section>
+          <InterventionPanel interventions={interventions} students={students} emptyText="Inga insatser för eleven än." onSelect={onSelectIntervention} onNew={onNewIntervention} />
           <section className="panel">
             <div className="section-heading"><div><h2>Ärenden</h2><p>Eleven väljs inne på ärendet.</p></div></div>
             {cases.map((c) => (

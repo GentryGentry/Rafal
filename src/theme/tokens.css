@@ -92,6 +92,7 @@
     radial-gradient(60vmax 50vmax at 15% 100%, rgba(255, 214, 178, 0.45), transparent 70%);
   --glass-tint: rgba(255, 255, 255, 0.62);
   --glass-tint-thick: rgba(255, 255, 255, 0.8);
+  --glass-tint-solid: rgba(255, 255, 255, 0.95);
   --glass-tint-dark: rgba(23, 23, 28, 0.74);
   --glass-rim: rgba(255, 255, 255, 0.2);
   --glass-rim-thick: rgba(255, 255, 255, 0.5);

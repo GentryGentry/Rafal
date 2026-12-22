@@ -106,9 +106,14 @@ export type Evaluation = {
   decision: (typeof DECISIONS)[number]
 }
 
+/** Ett planerat tillfälle: blev det av eller inte? Underlaget för att bedöma genomförandet. */
+export type Session = { id: string; date: IsoDate; done: boolean; note: string }
+
 export type Intervention = RecordBase & {
   title: string
   purpose: string
+  /** Omfattning i klartext, t.ex. "3 pass i veckan, 15 minuter". */
+  frequency: string
   scope: InterventionScope
   status: InterventionStatus
   responsible: string
@@ -116,6 +121,7 @@ export type Intervention = RecordBase & {
   followUpDate: IsoDate | null
   caseId: string | null
   goalIds: string[]
+  sessions: Session[]
   evaluations: Evaluation[]
 }
 

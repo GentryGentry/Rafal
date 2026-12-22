@@ -29,14 +29,15 @@ npm run preview
 
 ## Funktioner
 
-- Dashboard med ärendeöversikt och påminnelser: försenade uppföljningar och de som infaller inom 14 dagar.
+- Dashboard med ärendeöversikt och påminnelser: det som är försenat eller infaller inom 14 dagar.
 - Varje ärende har ett planerat uppföljnings-/utvärderingsdatum.
 - Skapa, söka, filtrera och sortera ärenden.
 - Ärendepanel med process, anteckningar, nästa steg och stödfrågor.
 - Ändra ärendestatus och prioritet.
 - Arbetsområden för kartläggning, stödinsatser, handledning, elevhälsa, läs/skriv, matematik och skolutveckling.
 - Elevprofiler med nuläge, styrkor, mål och mättillfällen, och en graf över utvecklingen mot målet.
-- Datamodell för stödinsatser och egna påminnelser. Sidorna för dem är inte byggda ännu.
+- Stödinsatser för elev, grupp eller organisation: planera, logga varje tillfälle, utvärdera och besluta om nästa steg.
+- Översikten påminner om ärenden, insatser, mål och egna påminnelser. Det går inte att skapa egna påminnelser i appen ännu.
 - Lokal lagring i webbläsaren med versionerat format och migrering från 1.0 och 1.1. Data som inte går att läsa kopieras till `sph-data-backup` innan den ersätts.
 - Fiktiva exempeldata som kan återställas.
 
@@ -49,7 +50,7 @@ Innan verklig verksamhetsanvändning krävs bland annat beslut från huvudman/IT
 ## Struktur
 
 - `src/domain/` – datamodell, datumlogik, påminnelser, lagring och tester (ingen React här, så logiken kan flyttas till en backend)
-- `src/views/` – sidor: översikt, elever, elevprofil, ärenden, ärendedetalj, arbetsområde
+- `src/views/` – sidor: översikt, elever, elevprofil, stödinsatser, insatsdetalj, ärenden, ärendedetalj, arbetsområde
 - `src/components/` – återanvändbara delar: meny, modal, märken
 - `src/App.tsx` – navigering och state
 - `src/styles.css` – visuell design (typsnitt ligger lokalt via @fontsource, inga anrop till Google Fonts)
@@ -57,7 +58,7 @@ Innan verklig verksamhetsanvändning krävs bland annat beslut från huvudman/IT
 ## Vidareutveckling
 
 Nästa rimliga steg är:
-1. Bygga stödinsatser på datamodellen i `src/domain/types.ts`.
+1. Skapa egna påminnelser och visa allt i en kalender.
 2. Införa inloggning och organisations-/teamstruktur.
 3. Byta lokal lagring mot godkänd backend.
 4. Lägga till versionshanterade mallar och export.

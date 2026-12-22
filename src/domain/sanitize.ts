@@ -2,7 +2,7 @@ import { isIsoDate } from './dates'
 import {
   DECISIONS, FIDELITIES, GOAL_STATUSES, INTERVENTION_STATUSES, LOCAL_OWNERSHIP, PRIORITIES, STAGES, STATUSES,
   type CaseItem, type Evaluation, type Goal, type GoalMetric, type Intervention, type InterventionScope, type IsoDate,
-  type Measurement, type Ownership, type RecordBase, type Reminder, type ReminderLink, type Student, type Workspace,
+  type Measurement, type Ownership, type RecordBase, type Reminder, type ReminderLink, type Session, type Student, type Workspace,
 } from './types'
 
 /*
@@ -119,6 +119,12 @@ function sanitizeEvaluation(raw: unknown): Evaluation | null {
   return { date: raw.date, fidelity, effect: text(raw.effect), decision }
 }
 
+function sanitizeSession(raw: unknown): Session | null {
+  // Utan ett tydligt ja eller nej vet vi inte om tillfället blev av.
+  if (!isRaw(raw) || !isString(raw.id) || !isIsoDate(raw.date) || typeof raw.done !== 'boolean') return null
+  return { id: raw.id, date: raw.date, done: raw.done, note: text(raw.note) }
+}
+
 function sanitizeIntervention(raw: unknown, now: Date): Intervention | null {
   if (!isRaw(raw) || !isString(raw.id) || !isString(raw.title)) return null
   const scope = sanitizeScope(raw.scope)
@@ -127,6 +133,7 @@ function sanitizeIntervention(raw: unknown, now: Date): Intervention | null {
     ...recordBase(raw, raw.id, now),
     title: raw.title,
     purpose: text(raw.purpose),
+    frequency: text(raw.frequency),
     scope,
     status: oneOf(INTERVENTION_STATUSES, raw.status, 'Planerad'),
     responsible: text(raw.responsible, 'Jag'),
@@ -134,6 +141,7 @@ function sanitizeIntervention(raw: unknown, now: Date): Intervention | null {
     followUpDate: date(raw.followUpDate),
     caseId: isString(raw.caseId) ? raw.caseId : null,
     goalIds: strings(raw.goalIds),
+    sessions: Array.isArray(raw.sessions) ? raw.sessions.map(sanitizeSession).filter((s) => s !== null) : [],
     evaluations: Array.isArray(raw.evaluations) ? raw.evaluations.map(sanitizeEvaluation).filter((e) => e !== null) : [],
   }
 }

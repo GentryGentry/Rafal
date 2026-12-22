@@ -106,7 +106,7 @@ describe('kopplingar', () => {
 describe('påminnelser', () => {
   it('samlar ärenden, insatser och egna påminnelser i datumordning', () => {
     expect(collectReminders(createSeedWorkspace(NOW), NOW).map((r) => r.key)).toEqual([
-      'case:SP-023', 'case:SP-021', 'reminder:demo-paminnelse-1', 'case:SP-024', 'intervention:demo-insats-1', 'case:SP-022',
+      'case:SP-023', 'case:SP-021', 'reminder:demo-paminnelse-1', 'case:SP-024', 'intervention:demo-insats-1', 'intervention:demo-insats-2', 'case:SP-022',
     ])
   })
 

@@ -8,16 +8,6 @@ export function followUpState(c: CaseItem, now: Date = new Date()): FollowUpStat
   return dueState(c.followUpDate, now)
 }
 
-/** Ärenden som kräver uppmärksamhet: försenade först, sedan närmast förfallodatum. */
-export function upcomingFollowUps(cases: CaseItem[], now: Date = new Date()): CaseItem[] {
-  return cases
-    .filter((c) => {
-      const s = followUpState(c, now)
-      return s === 'overdue' || s === 'due-soon'
-    })
-    .sort((a, b) => a.followUpDate!.localeCompare(b.followUpDate!))
-}
-
 export function nextCaseId(cases: CaseItem[]): string {
   const max = Math.max(0, ...cases.map((c) => Number(c.id.split('-')[1]) || 0))
   return 'SP-' + String(max + 1).padStart(3, '0')
