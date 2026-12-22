@@ -1,9 +1,10 @@
-import { Activity, ClipboardList, LayoutDashboard, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { Activity, ClipboardList, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Users } from 'lucide-react'
 import { AREAS } from '../areas'
 import { GlassLayer } from '../glass/GlassLayer'
 
 const MAIN_NAV = [
   { label: 'Översikt', icon: LayoutDashboard },
+  { label: 'Elever', icon: Users },
   { label: 'Ärenden', icon: ClipboardList },
 ]
 

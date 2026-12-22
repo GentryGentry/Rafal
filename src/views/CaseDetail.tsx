@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, Check, Copy, ListTodo, Plus, ShieldCheck, Sparkles, Target } from 'lucide-react'
 import { DueBadge, StatusBadge } from '../components/ui'
 import { formatRelative } from '../domain/dates'
-import { PRIORITIES, STAGES, STATUSES, type CaseItem, type Priority, type Status } from '../domain/types'
+import { PRIORITIES, STAGES, STATUSES, type CaseItem, type Priority, type Status, type Student } from '../domain/types'
 
 const TABS = ['Översikt', 'Anteckningar', 'Reflektionsstöd'] as const
 
@@ -10,7 +10,7 @@ const REFLECTION_PROMPT =
   'Hjälp mig att resonera kring ett pedagogiskt ärende. Skilj mellan observerade fakta, hypoteser och frågor som behöver undersökas vidare. ' +
   'Föreslå relevanta pedagogiska nästa steg på individ-, grupp- och organisationsnivå utan att dra slutsatser om diagnos eller fatta beslut om stöd.'
 
-export function CaseDetail({ item, backLabel, onBack, onUpdate, onNotify }: { item: CaseItem; backLabel: string; onBack: () => void; onUpdate: (p: Partial<CaseItem>) => void; onNotify: (msg: string) => void }) {
+export function CaseDetail({ item, students, backLabel, onBack, onUpdate, onNotify }: { item: CaseItem; students: Student[]; backLabel: string; onBack: () => void; onUpdate: (p: Partial<CaseItem>) => void; onNotify: (msg: string) => void }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>('Översikt')
   const [questionDone, setQuestionDone] = useState<number[]>([])
   const [note, setNote] = useState('')
@@ -42,7 +42,7 @@ export function CaseDetail({ item, backLabel, onBack, onUpdate, onNotify }: { it
 
   return (
     <div className="page detail-page">
-      <button className="back-link" onClick={onBack}><ArrowLeft size={15} aria-hidden="true" /> Tillbaka till {backLabel.toLowerCase()}</button>
+      <button className="back-link" onClick={onBack}><ArrowLeft size={15} aria-hidden="true" /> Tillbaka till {backLabel}</button>
       <div className="detail-heading">
         <div><div className="eyebrow">{item.id} · {item.area.toUpperCase()}</div><h1>{item.title}</h1><p className="lead">{item.grade} <span>·</span> Ändrad {formatRelative(item.updatedAt).toLowerCase()}</p></div>
         <div className="detail-actions"><DueBadge item={item} /><StatusBadge status={item.status} /></div>
@@ -73,6 +73,12 @@ export function CaseDetail({ item, backLabel, onBack, onUpdate, onNotify }: { it
             </div>
             <label className="field-label">Planerad uppföljning / utvärdering
               <input type="date" value={item.followUpDate ?? ''} onChange={(e) => onUpdate({ followUpDate: e.target.value || null })} />
+            </label>
+            <label className="field-label">Elev
+              <select value={item.studentId ?? ''} onChange={(e) => onUpdate({ studentId: e.target.value || null })}>
+                <option value="">Ingen elev</option>
+                {students.filter((s) => !s.archived || s.id === item.studentId).map((s) => <option key={s.id} value={s.id}>{s.alias} · {s.grade}</option>)}
+              </select>
             </label>
             <label className="field-label">Status<select value={item.status} onChange={(e) => onUpdate({ status: e.target.value as Status })}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></label>
             <label className="field-label">Prioritet<select value={item.priority} onChange={(e) => onUpdate({ priority: e.target.value as Priority })}>{PRIORITIES.map((p) => <option key={p}>{p}</option>)}</select></label>

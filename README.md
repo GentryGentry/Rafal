@@ -35,7 +35,8 @@ npm run preview
 - Ärendepanel med process, anteckningar, nästa steg och stödfrågor.
 - Ändra ärendestatus och prioritet.
 - Arbetsområden för kartläggning, stödinsatser, handledning, elevhälsa, läs/skriv, matematik och skolutveckling.
-- Datamodell för elever, mål, mättillfällen, stödinsatser och påminnelser. Sidorna för dem är inte byggda ännu.
+- Elevprofiler med nuläge, styrkor, mål och mättillfällen, och en graf över utvecklingen mot målet.
+- Datamodell för stödinsatser och egna påminnelser. Sidorna för dem är inte byggda ännu.
 - Lokal lagring i webbläsaren med versionerat format och migrering från 1.0 och 1.1. Data som inte går att läsa kopieras till `sph-data-backup` innan den ersätts.
 - Fiktiva exempeldata som kan återställas.
 
@@ -48,7 +49,7 @@ Innan verklig verksamhetsanvändning krävs bland annat beslut från huvudman/IT
 ## Struktur
 
 - `src/domain/` – datamodell, datumlogik, påminnelser, lagring och tester (ingen React här, så logiken kan flyttas till en backend)
-- `src/views/` – sidor: översikt, ärenden, ärendedetalj, arbetsområde
+- `src/views/` – sidor: översikt, elever, elevprofil, ärenden, ärendedetalj, arbetsområde
 - `src/components/` – återanvändbara delar: meny, modal, märken
 - `src/App.tsx` – navigering och state
 - `src/styles.css` – visuell design (typsnitt ligger lokalt via @fontsource, inga anrop till Google Fonts)
@@ -56,7 +57,7 @@ Innan verklig verksamhetsanvändning krävs bland annat beslut från huvudman/IT
 ## Vidareutveckling
 
 Nästa rimliga steg är:
-1. Bygga elevprofil och stödinsatser på datamodellen i `src/domain/types.ts`.
+1. Bygga stödinsatser på datamodellen i `src/domain/types.ts`.
 2. Införa inloggning och organisations-/teamstruktur.
 3. Byta lokal lagring mot godkänd backend.
 4. Lägga till versionshanterade mallar och export.

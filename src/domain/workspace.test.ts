@@ -69,6 +69,11 @@ describe('skydd mot dataförlust', () => {
     expect(storage.getItem('sph-cases')).not.toBeNull()
   })
 
+  it('startar med exempeldata när webbläsaren nekar lagring', () => {
+    expect(loadWorkspace(null, NOW).cases).toHaveLength(6)
+    expect(saveWorkspace(createSeedWorkspace(NOW), null)).toBe(false)
+  })
+
   it('säger till när det inte går att spara', () => {
     expect(saveWorkspace(createSeedWorkspace(NOW), memoryStorage({}, true))).toBe(false)
   })
