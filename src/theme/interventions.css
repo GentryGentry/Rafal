@@ -38,8 +38,6 @@
 .modal .checklist .check-row{display:flex;margin:0;padding:5px 0;font-weight:var(--fw-regular);color:var(--text)}
 .modal .checklist input{width:16px;height:16px;flex-shrink:0}
 .form-hint{font-size:var(--fs-sm);line-height:1.5;color:var(--text-2);margin:8px 0 0}
-.reminder-row{display:flex;align-items:center;border-top:1px solid var(--line-subtle)}
-.reminder-row .todo-item{border-top:0}
 
 /* Långa formulär rullar, och då kan oskärpan i glaset utebli. Ett tätare glas håller texten läsbar. */
 @media(max-width:760px),(max-height:900px){.modal.glass{--glass-tint:var(--glass-tint-solid)}}

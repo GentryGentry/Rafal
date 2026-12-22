@@ -4,17 +4,20 @@ import { ConfirmDialog, type Confirmation } from './components/ConfirmDialog'
 import { NewCaseModal, type NewCaseInput } from './components/NewCaseModal'
 import { InterventionModal, type InterventionPreset } from './components/InterventionForms'
 import { Sidebar } from './components/Sidebar'
+import { ReminderModal } from './components/ReminderModal'
 import { StudentModal } from './components/StudentForms'
 import { INTERVENTION_AREA } from './areas'
 import { filterCases, nextCaseId, sortCases, type SortKey } from './domain/cases'
 import { GlassLayer } from './glass/GlassLayer'
-import { formatFullDate } from './domain/dates'
+import { formatFullDate, toIsoDate } from './domain/dates'
 import { interventionsForStudent } from './domain/interventions'
+import { collectDated, linkLabel, type DatedItem } from './domain/reminders'
 import { createSeedWorkspace } from './domain/seed'
 import { loadWorkspace, saveWorkspace } from './domain/storage'
 import { nextAlias, upsert } from './domain/students'
-import { LOCAL_OWNERSHIP, type CaseItem, type Goal, type Intervention, type Measurement, type ReminderLink, type Status, type Student, type Workspace } from './domain/types'
+import { LOCAL_OWNERSHIP, type CaseItem, type Goal, type Intervention, type IsoDate, type Measurement, type Reminder, type ReminderLink, type Status, type Student, type Workspace } from './domain/types'
 import { AreaPage } from './views/AreaPage'
+import { CalendarPage } from './views/CalendarPage'
 import { CaseDetail } from './views/CaseDetail'
 import { CasesPage } from './views/CasesPage'
 import { Dashboard } from './views/Dashboard'
@@ -30,7 +33,7 @@ function touched<T extends { updatedAt: string }>(record: T): T {
 
 export default function App() {
   const [workspace, setWorkspace] = useState<Workspace>(() => loadWorkspace())
-  const { cases, students, goals, measurements, interventions } = workspace
+  const { cases, students, goals, measurements, interventions, reminders } = workspace
   const [nav, setNav] = useState('Översikt')
   /** Öppnade poster ovanpå sidan i menyn, senast öppnad sist. Tillbaka stänger den sista. */
   const [trail, setTrail] = useState<ReminderLink[]>([])
@@ -40,6 +43,8 @@ export default function App() {
   const [showNew, setShowNew] = useState(false)
   const [showNewStudent, setShowNewStudent] = useState(false)
   const [newIntervention, setNewIntervention] = useState<InterventionPreset | null>(null)
+  const [reminderDialog, setReminderDialog] = useState<{ reminder?: Reminder; date?: IsoDate } | null>(null)
+  const [calendarDay, setCalendarDay] = useState(() => toIsoDate(new Date()))
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const [sidebar, setSidebar] = useState(true)
   const [toast, setToast] = useState('')
@@ -52,6 +57,7 @@ export default function App() {
   const activeCase = current?.kind === 'case' ? cases.find((c) => c.id === current.id) : undefined
   const activeStudent = current?.kind === 'student' ? students.find((s) => s.id === current.id) : undefined
   const activeIntervention = current?.kind === 'intervention' ? interventions.find((i) => i.id === current.id) : undefined
+  const linkName = (link: ReminderLink) => linkLabel(link, workspace)
   const backLabel = previous ? linkName(previous) : nav.toLowerCase()
   const openCount = cases.filter((c) => c.status !== 'Avslutat').length
   const listed = useMemo(() => sortCases(filterCases(cases, { query, status }), sort), [cases, query, status, sort])
@@ -85,14 +91,6 @@ export default function App() {
   const openCase = (id: string) => open({ kind: 'case', id })
   const openStudent = (id: string) => open({ kind: 'student', id })
   const openIntervention = (id: string) => open({ kind: 'intervention', id })
-
-  function linkName({ kind, id }: ReminderLink): string {
-    switch (kind) {
-      case 'case': return id
-      case 'student': return students.find((s) => s.id === id)?.alias ?? 'elev'
-      case 'intervention': return interventions.find((i) => i.id === id)?.title ?? 'insats'
-    }
-  }
 
   function updateCase(id: string, patch: Partial<CaseItem>) {
     setCases((prev) => prev.map((c) => (c.id === id ? { ...c, ...patch, updatedAt: new Date().toISOString() } : c)))
@@ -143,9 +141,34 @@ export default function App() {
     })
   }
 
-  function completeReminder(id: string) {
-    setWorkspace((prev) => ({ ...prev, reminders: prev.reminders.map((r) => (r.id === id ? touched({ ...r, done: true }) : r)) }))
-    notify('Påminnelsen är klar')
+  /** Egna påminnelser öppnas för ändring, allt annat går till det datumet hör till. */
+  function openItem({ ownId, link }: DatedItem) {
+    const reminder = ownId ? reminders.find((r) => r.id === ownId) : undefined
+    if (reminder) setReminderDialog({ reminder })
+    else if (link) open(link)
+  }
+
+  function saveReminder(reminder: Reminder) {
+    setWorkspace((prev) => ({ ...prev, reminders: upsert(prev.reminders, touched(reminder)) }))
+    setReminderDialog(null)
+    notify('Påminnelsen sparades')
+  }
+
+  function toggleReminder(id: string) {
+    const done = !reminders.find((r) => r.id === id)?.done
+    setWorkspace((prev) => ({ ...prev, reminders: prev.reminders.map((r) => (r.id === id ? touched({ ...r, done }) : r)) }))
+    notify(done ? 'Påminnelsen är klar' : 'Påminnelsen är aktiv igen')
+  }
+
+  function deleteReminder({ id, title }: Reminder) {
+    setReminderDialog(null)
+    setConfirmation({
+      title: 'Ta bort påminnelsen?', text: `”${title}” tas bort. Det går inte att ångra.`, action: 'Ta bort',
+      onConfirm: () => {
+        setWorkspace((prev) => ({ ...prev, reminders: prev.reminders.filter((r) => r.id !== id) }))
+        notify('Påminnelsen togs bort')
+      },
+    })
   }
 
   function createCase(input: NewCaseInput) {
@@ -185,7 +208,9 @@ export default function App() {
         onSaveStudent={saveStudent} onSaveGoal={saveGoal} onSaveMeasurement={saveMeasurement} onDeleteMeasurement={deleteMeasurement} />
     )
   } else if (nav === 'Översikt') {
-    page = <Dashboard workspace={workspace} onOpen={open} onReminderDone={completeReminder} onNew={() => setShowNew(true)} onNavigate={navigate} />
+    page = <Dashboard workspace={workspace} onOpen={open} onOpenItem={openItem} onToggleReminder={toggleReminder} onNewReminder={() => setReminderDialog({})} onNew={() => setShowNew(true)} onNavigate={navigate} />
+  } else if (nav === 'Kalender') {
+    page = <CalendarPage items={collectDated(workspace)} selected={calendarDay} onSelectDay={setCalendarDay} onOpenItem={openItem} onToggleReminder={toggleReminder} onNewReminder={(date) => setReminderDialog({ date })} />
   } else if (nav === 'Elever') {
     page = <StudentsPage students={students} goals={goals} measurements={measurements} onSelect={openStudent} onNew={() => setShowNewStudent(true)} />
   } else if (nav === 'Ärenden') {
@@ -214,6 +239,7 @@ export default function App() {
       {showNew && <NewCaseModal defaultArea={nav} onClose={closeModal} onCreate={createCase} />}
       {showNewStudent && <StudentModal suggestedAlias={nextAlias(students)} onClose={() => setShowNewStudent(false)} onSave={(s) => { saveStudent(s); setShowNewStudent(false); openStudent(s.id) }} />}
       {newIntervention && <InterventionModal preset={newIntervention} students={students} goals={goals} cases={cases} onClose={() => setNewIntervention(null)} onSave={(i) => { saveIntervention(i, 'Insatsen planerades'); setNewIntervention(null); openIntervention(i.id) }} />}
+      {reminderDialog && <ReminderModal {...reminderDialog} workspace={workspace} onClose={() => setReminderDialog(null)} onSave={saveReminder} onDelete={deleteReminder} onOpenLink={(link) => { setReminderDialog(null); open(link) }} />}
       {confirmation && <ConfirmDialog {...confirmation} onClose={closeConfirmation} />}
       {toast && <div className="toast glass" role="status"><GlassLayer /><CheckCircle2 size={16} aria-hidden="true" />{toast}</div>}
     </div>
