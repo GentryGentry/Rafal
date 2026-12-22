@@ -7,13 +7,22 @@ export type Priority = (typeof PRIORITIES)[number]
 /** Datum lagras som ISO-sträng (YYYY-MM-DD) så att de går att sortera, jämföra och migrera till en backend. */
 export type IsoDate = string
 
-export type CaseItem = {
+/** Vem posten tillhör. Finns på allt som sparas, så att data kan flyttas till en teamlösning utan ommodellering. */
+export type Ownership = { orgId: string; ownerId: string }
+
+/** Används tills inloggning finns. */
+export const LOCAL_OWNERSHIP: Ownership = { orgId: 'local-org', ownerId: 'local-user' }
+
+export type CaseItem = Ownership & {
   id: string
+  /** Eleven ärendet gäller. null för t.ex. handledning och skolutveckling. */
+  studentId: string | null
   title: string
   area: string
   grade: string
   status: Status
   priority: Priority
+  /** Ansvarig person som text. Vem som äger posten i systemet står i ownerId. */
   owner: string
   /** Senast ändrad, ISO-tidsstämpel. */
   updatedAt: string
@@ -35,3 +44,99 @@ export const STAGES = [
   'Uppföljning',
   'Utvärdering',
 ] as const
+
+/** Fält som alla poster utom ärenden delar. Tidsstämplar är ISO. */
+export type RecordBase = Ownership & { id: string; createdAt: string; updatedAt: string }
+
+export type Student = RecordBase & {
+  /** Avidentifierad benämning, t.ex. "Elev A". Aldrig namn eller personnummer i prototypen. */
+  alias: string
+  grade: string
+  developmentAreas: string[]
+  strengths: string
+  currentState: string
+  archived: boolean
+}
+
+export const GOAL_STATUSES = ['Aktivt', 'Uppnått', 'Avslutat'] as const
+export type GoalStatus = (typeof GOAL_STATUSES)[number]
+
+/** Målet kan vara lägre än nuläget (t.ex. färre fel), så riktningen avgörs av baseline och target. */
+export type GoalMetric = { unit: string; baseline: number; target: number }
+
+export type Goal = RecordBase & {
+  studentId: string
+  area: string
+  description: string
+  status: GoalStatus
+  targetDate: IsoDate | null
+  /** null när målet följs med beskrivningar i stället för siffror. */
+  metric: GoalMetric | null
+}
+
+export type Measurement = RecordBase & {
+  goalId: string
+  date: IsoDate
+  /** null när mättillfället bara är en beskrivning. */
+  value: number | null
+  /** Vad som observerades, inte tolkningen av det. */
+  observation: string
+}
+
+export const INTERVENTION_LEVELS = ['Individ', 'Grupp', 'Organisation'] as const
+export type InterventionLevel = (typeof INTERVENTION_LEVELS)[number]
+
+/** Nivån avgör vem insatsen gäller, så att t.ex. en individinsats utan elev inte går att skapa. */
+export type InterventionScope =
+  | { level: 'Individ'; studentId: string }
+  | { level: 'Grupp'; group: string; studentIds: string[] }
+  | { level: 'Organisation'; unit: string }
+
+export const INTERVENTION_STATUSES = ['Planerad', 'Pågår', 'Avslutad'] as const
+export type InterventionStatus = (typeof INTERVENTION_STATUSES)[number]
+
+export const FIDELITIES = ['Enligt plan', 'Delvis', 'Inte genomförd'] as const
+export const DECISIONS = ['Fortsätt', 'Justera', 'Avsluta'] as const
+
+/** Genomförande och effekt hålls isär: en insats som inte genomförts säger inget om effekten. */
+export type Evaluation = {
+  date: IsoDate
+  fidelity: (typeof FIDELITIES)[number]
+  effect: string
+  decision: (typeof DECISIONS)[number]
+}
+
+export type Intervention = RecordBase & {
+  title: string
+  purpose: string
+  scope: InterventionScope
+  status: InterventionStatus
+  responsible: string
+  startDate: IsoDate | null
+  followUpDate: IsoDate | null
+  caseId: string | null
+  goalIds: string[]
+  evaluations: Evaluation[]
+}
+
+export type ReminderLink = { kind: 'case' | 'student' | 'intervention'; id: string }
+
+/**
+ * Egna påminnelser. Uppföljningar av ärenden, insatser och mål sparas inte här utan räknas fram
+ * ur deras datum (se reminders.ts), annars kan påminnelsen och datumet säga olika saker.
+ */
+export type Reminder = RecordBase & {
+  title: string
+  dueDate: IsoDate
+  done: boolean
+  link: ReminderLink | null
+}
+
+export type Workspace = {
+  cases: CaseItem[]
+  students: Student[]
+  goals: Goal[]
+  measurements: Measurement[]
+  interventions: Intervention[]
+  reminders: Reminder[]
+}

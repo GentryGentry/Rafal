@@ -1,7 +1,7 @@
 import { addDays, toIsoDate } from './dates'
-import type { CaseItem } from './types'
+import { LOCAL_OWNERSHIP, type CaseItem, type Workspace } from './types'
 
-type SeedCase = Omit<CaseItem, 'updatedAt' | 'followUpDate'> & { updatedDaysAgo: number; followUpInDays: number | null }
+type SeedCase = Omit<CaseItem, 'updatedAt' | 'followUpDate' | 'studentId' | 'orgId' | 'ownerId'> & { updatedDaysAgo: number; followUpInDays: number | null }
 
 // Fiktiva exempel. Datum räknas relativt till idag så att demon alltid visar försenade och kommande uppföljningar.
 const seed: SeedCase[] = [
@@ -13,10 +13,44 @@ const seed: SeedCase[] = [
   { id: 'SP-019', title: 'Matematisk kunskapskartläggning', area: 'Matematik', grade: 'Årskurs 4', status: 'Pågår', priority: 'Normal', owner: 'Jag', updatedDaysAgo: 12, followUpInDays: null, next: 'Analysera strategier och begreppsförståelse', phase: 2, notes: 'Fiktivt exempel. Undersök taluppfattning, strategier, begrepp, procedurer och problemlösning.', questions: ['Vilka strategier använder eleven spontant?', 'Vilka begrepp verkar säkra respektive osäkra?', 'Hur påverkar representationer och konkret material?'] },
 ]
 
+const caseStudent: Record<string, string> = { 'SP-023': 'demo-elev-a', 'SP-022': 'demo-elev-b' }
+
 export function createSeedCases(now: Date = new Date()): CaseItem[] {
   return seed.map(({ updatedDaysAgo, followUpInDays, ...rest }) => ({
     ...rest,
+    ...LOCAL_OWNERSHIP,
+    studentId: caseStudent[rest.id] ?? null,
     updatedAt: addDays(now, -updatedDaysAgo).toISOString(),
     followUpDate: followUpInDays === null ? null : toIsoDate(addDays(now, followUpInDays)),
   }))
+}
+
+export function createSeedWorkspace(now: Date = new Date()): Workspace {
+  const day = (n: number) => toIsoDate(addDays(now, n))
+  const base = (id: string) => ({ ...LOCAL_OWNERSHIP, id, createdAt: addDays(now, -70).toISOString(), updatedAt: now.toISOString() })
+  return {
+    cases: createSeedCases(now),
+    students: [
+      { ...base('demo-elev-a'), alias: 'Elev A', grade: 'Årskurs 3', developmentAreas: ['Läsflyt', 'Uthållighet'], strengths: 'Fiktivt exempel. Stort ordförråd och nyfiken på fakta.', currentState: 'Fiktivt exempel. Läser korta texter säkert men tappar flyt i längre texter.', archived: false },
+      { ...base('demo-elev-b'), alias: 'Elev B', grade: 'Årskurs 2', developmentAreas: ['Avkodning'], strengths: 'Fiktivt exempel. Berättar gärna och förstår högläst text.', currentState: 'Fiktivt exempel. Ljudar de flesta ord.', archived: false },
+    ],
+    goals: [
+      { ...base('demo-mal-1'), studentId: 'demo-elev-a', area: 'Läs och skriv', description: 'Läsa en okänd text med bättre flyt', status: 'Aktivt', targetDate: day(45), metric: { unit: 'ord per minut', baseline: 62, target: 85 } },
+      { ...base('demo-mal-2'), studentId: 'demo-elev-b', area: 'Läs och skriv', description: 'Läsa vanliga ord utan att ljuda', status: 'Aktivt', targetDate: day(60), metric: null },
+    ],
+    measurements: [
+      { ...base('demo-matt-1'), goalId: 'demo-mal-1', date: day(-56), value: 64, observation: 'Fiktivt exempel. Läste i lugn miljö.' },
+      { ...base('demo-matt-2'), goalId: 'demo-mal-1', date: day(-28), value: 70, observation: 'Fiktivt exempel. Färre omtagningar.' },
+      { ...base('demo-matt-3'), goalId: 'demo-mal-1', date: day(-7), value: 73, observation: 'Fiktivt exempel. Läste hela texten utan paus.' },
+      { ...base('demo-matt-4'), goalId: 'demo-mal-2', date: day(-14), value: null, observation: 'Fiktivt exempel. Läste sju av tio vanliga ord direkt.' },
+    ],
+    interventions: [
+      { ...base('demo-insats-1'), title: 'Upprepad läsning', purpose: 'Öka läsflytet', scope: { level: 'Individ', studentId: 'demo-elev-a' }, status: 'Pågår', responsible: 'Jag', startDate: day(-42), followUpDate: day(6), caseId: 'SP-023', goalIds: ['demo-mal-1'], evaluations: [{ date: day(-14), fidelity: 'Delvis', effect: 'Fiktivt exempel. Flytet ökar de veckor passen blir av.', decision: 'Justera' }] },
+      { ...base('demo-insats-2'), title: 'Läsgrupp med gemensam text', purpose: 'Stärka avkodning och läslust', scope: { level: 'Grupp', group: 'Årskurs 2, läsgrupp', studentIds: ['demo-elev-b'] }, status: 'Planerad', responsible: 'Jag', startDate: day(10), followUpDate: day(52), caseId: 'SP-022', goalIds: ['demo-mal-2'], evaluations: [] },
+      { ...base('demo-insats-3'), title: 'Tydlig lektionsstruktur', purpose: 'Göra start och instruktion förutsägbar', scope: { level: 'Organisation', unit: 'Arbetslag 4–6' }, status: 'Pågår', responsible: 'Jag', startDate: day(-20), followUpDate: day(20), caseId: 'SP-021', goalIds: [], evaluations: [] },
+    ],
+    reminders: [
+      { ...base('demo-paminnelse-1'), title: 'Boka tid för läsuppföljning', dueDate: day(3), done: false, link: { kind: 'student', id: 'demo-elev-a' } },
+    ],
+  }
 }
