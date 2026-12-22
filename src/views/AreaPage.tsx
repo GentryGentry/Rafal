@@ -1,4 +1,4 @@
-import { ChevronRight, ClipboardCheck, Construction, FileText, Lightbulb, MessageCircle, Plus, ShieldCheck, Target } from 'lucide-react'
+import { ChevronRight, ClipboardCheck, Construction, FileText, FolderOpen, Lightbulb, MessageCircle, Plus, ShieldCheck, Target } from 'lucide-react'
 import { AREAS } from '../areas'
 import { DueBadge, Empty, StatusBadge } from '../components/ui'
 import type { CaseItem } from '../domain/types'
@@ -27,7 +27,7 @@ export function AreaPage({ name, cases, onSelect, onNew }: { name: string; cases
               <button className="simple-case" key={c.id} onClick={() => onSelect(c.id)}>
                 <div><b>{c.title}</b><span>{c.id} · {c.grade}</span></div><DueBadge item={c} /><StatusBadge status={c.status} /><ChevronRight size={15} aria-hidden="true" />
               </button>
-            )) : <Empty text="Det finns inga ärenden i detta arbetsområde ännu." />}
+            )) : <Empty icon={FolderOpen} title="Inga ärenden här än" text="När du skapar ett ärende i det här området hamnar det här." action={{ label: 'Nytt ärende', onClick: onNew }} />}
           </section>
           <section className="panel resources-panel">
             <div className="section-heading"><div><h2>Arbetsstöd</h2><p>Struktur för nästa steg.</p></div><Lightbulb size={17} className="muted-icon" aria-hidden="true" /></div>

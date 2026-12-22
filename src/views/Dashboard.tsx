@@ -1,4 +1,4 @@
-import { AlarmClock, ArrowRight, CheckCircle2, ChevronRight, ClipboardList, Clock3, FileText, Lightbulb, Plus, ShieldCheck } from 'lucide-react'
+import { AlarmClock, ArrowRight, CheckCircle2, ChevronRight, ClipboardList, Clock3, FileText, Lightbulb, Plus, ShieldCheck, Sparkles } from 'lucide-react'
 import { AREAS } from '../areas'
 import { DueBadge, Empty, Stat, StatusBadge } from '../components/ui'
 import { followUpState, sortCases, upcomingFollowUps } from '../domain/cases'
@@ -40,7 +40,7 @@ export function Dashboard({ cases, onSelect, onNew, onNavigate }: { cases: CaseI
                 <ChevronRight size={16} className="row-chevron" aria-hidden="true" />
               </button>
             ))}
-            {!recent.length && <Empty text="Inga aktiva ärenden ännu." />}
+            {!recent.length && <Empty icon={Sparkles} title="Allt är lugnt just nu" text="Du har inga aktiva ärenden. Skapa ett när nästa signal kommer in." action={{ label: 'Nytt ärende', onClick: onNew }} />}
           </div>
         </section>
         <section className="panel next-panel">
