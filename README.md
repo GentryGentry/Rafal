@@ -1,4 +1,4 @@
-# Specialpedagogisk Hub 1.0
+# Specialpedagogisk Hub 1.1
 
 En personlig prototyp för specialpedagogiskt arbete, byggd med React, TypeScript och Vite. Arkitekturen är avsedd att kunna utvecklas mot teamstöd senare.
 
@@ -13,6 +13,13 @@ npm run dev
 
 Öppna adressen som Vite visar, vanligtvis http://localhost:5173.
 
+Tester och typkontroll:
+
+```bash
+npm test
+npm run typecheck
+```
+
 Produktionsbygge:
 
 ```bash
@@ -20,14 +27,15 @@ npm run build
 npm run preview
 ```
 
-## Funktioner i 1.0
+## Funktioner
 
-- Dashboard med ärendeöversikt, uppföljningar och kommande aktiviteter.
-- Skapa, söka och filtrera ärenden.
+- Dashboard med ärendeöversikt och påminnelser: försenade uppföljningar och de som infaller inom 14 dagar.
+- Varje ärende har ett planerat uppföljnings-/utvärderingsdatum.
+- Skapa, söka, filtrera och sortera ärenden.
 - Ärendepanel med process, anteckningar, nästa steg och stödfrågor.
 - Ändra ärendestatus och prioritet.
 - Arbetsområden för kartläggning, stödinsatser, handledning, elevhälsa, läs/skriv, matematik och skolutveckling.
-- Lokal lagring i webbläsaren för prototypdata.
+- Lokal lagring i webbläsaren med versionerat format och migrering från 1.0.
 - Fiktiva exempeldata som kan återställas.
 
 ## Viktigt om data och säkerhet
@@ -38,9 +46,11 @@ Innan verklig verksamhetsanvändning krävs bland annat beslut från huvudman/IT
 
 ## Struktur
 
-- `src/App.tsx` – vyer och arbetsflöden
-- `src/styles.css` – visuell design
-- `src/main.tsx` – appens startpunkt
+- `src/domain/` – datamodell, datumlogik, påminnelser, lagring och tester (ingen React här, så logiken kan flyttas till en backend)
+- `src/views/` – sidor: översikt, ärenden, ärendedetalj, arbetsområde
+- `src/components/` – återanvändbara delar: meny, modal, märken
+- `src/App.tsx` – navigering och state
+- `src/styles.css` – visuell design (typsnitt ligger lokalt via @fontsource, inga anrop till Google Fonts)
 
 ## Vidareutveckling
 
