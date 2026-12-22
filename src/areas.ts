@@ -12,9 +12,12 @@ export type Area = {
   kind: 'cases' | 'library'
 }
 
+/** Området har en egen sida för insatser, utöver sina ärenden. */
+export const INTERVENTION_AREA = 'Stödinsatser'
+
 export const AREAS: Area[] = [
   { name: 'Kartläggning', icon: ClipboardList, desc: 'Pedagogiska kartläggningar och utredningar', kind: 'cases' },
-  { name: 'Stödinsatser', icon: ClipboardCheck, desc: 'Extra anpassningar, särskilt stöd och uppföljning', kind: 'cases' },
+  { name: INTERVENTION_AREA, icon: ClipboardCheck, desc: 'Extra anpassningar, särskilt stöd och uppföljning', kind: 'cases' },
   { name: 'Handledning', icon: MessageCircle, desc: 'Lärarsamtal och kollegial handledning', kind: 'cases' },
   { name: 'Läs och skriv', icon: BookOpen, desc: 'Avkodning, läsflyt, språk och skrivutveckling', kind: 'cases' },
   { name: 'Matematik', icon: Calculator, desc: 'Kunskapskartläggning och analys', kind: 'cases' },

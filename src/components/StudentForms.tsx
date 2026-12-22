@@ -6,6 +6,7 @@ import { newRecord } from '../domain/records'
 import { containsPersonalNumber, parseDecimal } from '../domain/students'
 import { GOAL_STATUSES, type Goal, type GoalStatus, type Measurement, type Student } from '../domain/types'
 import { Modal } from './Modal'
+import { PersonalNumberError } from './ui'
 
 export function StudentModal({ suggestedAlias, onClose, onSave }: { suggestedAlias: string; onClose: () => void; onSave: (s: Student) => void }) {
   const [alias, setAlias] = useState(suggestedAlias)
@@ -19,7 +20,7 @@ export function StudentModal({ suggestedAlias, onClose, onSave }: { suggestedAli
   return (
     <Modal eyebrow="NY ELEVPROFIL" title="Lägg till elev" submitLabel="Lägg till elev" disabled={!alias.trim() || hasPersonalNumber} onClose={onClose} onSubmit={save}>
       <label>Benämning<input autoFocus value={alias} onChange={(e) => setAlias(e.target.value)} aria-invalid={hasPersonalNumber} /></label>
-      {hasPersonalNumber && <p className="field-error" role="alert">Det där ser ut som ett personnummer. Använd till exempel ”{suggestedAlias}”.</p>}
+      {hasPersonalNumber && <PersonalNumberError hint={`Använd till exempel ”${suggestedAlias}”.`} />}
       <label>Årskurs / grupp<input value={grade} onChange={(e) => setGrade(e.target.value)} placeholder="Ex. Årskurs 4" /></label>
       <div className="privacy-note"><ShieldCheck size={16} aria-hidden="true" /><span>Skriv aldrig elevens namn. Prototypen sparar i webbläsaren utan kryptering.</span></div>
     </Modal>

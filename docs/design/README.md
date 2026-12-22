@@ -45,3 +45,5 @@ Appen heter **DASH**. Loggan är fyra rutor, som på en dashboard, som formar et
 - `src/glass/` – ljusbrytningen (linskarta och SVG-filter)
 
 Skärmbilder på glaset ligger i `glas/`. Skärmbilder före och efter ligger i `fore/` och `efter/`.
+
+Formulär på mobil och låga skärmar har tätare glas (`--glass-tint-solid`), eftersom oskärpan kan utebli när en lång dialog rullar.

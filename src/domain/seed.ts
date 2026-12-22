@@ -28,6 +28,7 @@ export function createSeedCases(now: Date = new Date()): CaseItem[] {
 export function createSeedWorkspace(now: Date = new Date()): Workspace {
   const day = (n: number) => toIsoDate(addDays(now, n))
   const base = (id: string) => ({ ...LOCAL_OWNERSHIP, id, createdAt: addDays(now, -70).toISOString(), updatedAt: now.toISOString() })
+  const session = (n: number, inDays: number, done: boolean, note = '') => ({ id: `demo-tillfalle-${n}`, date: day(inDays), done, note })
   return {
     cases: createSeedCases(now),
     students: [
@@ -45,9 +46,9 @@ export function createSeedWorkspace(now: Date = new Date()): Workspace {
       { ...base('demo-matt-4'), goalId: 'demo-mal-2', date: day(-14), value: null, observation: 'Fiktivt exempel. Läste sju av tio vanliga ord direkt.' },
     ],
     interventions: [
-      { ...base('demo-insats-1'), title: 'Upprepad läsning', purpose: 'Öka läsflytet', scope: { level: 'Individ', studentId: 'demo-elev-a' }, status: 'Pågår', responsible: 'Jag', startDate: day(-42), followUpDate: day(6), caseId: 'SP-023', goalIds: ['demo-mal-1'], evaluations: [{ date: day(-14), fidelity: 'Delvis', effect: 'Fiktivt exempel. Flytet ökar de veckor passen blir av.', decision: 'Justera' }] },
-      { ...base('demo-insats-2'), title: 'Läsgrupp med gemensam text', purpose: 'Stärka avkodning och läslust', scope: { level: 'Grupp', group: 'Årskurs 2, läsgrupp', studentIds: ['demo-elev-b'] }, status: 'Planerad', responsible: 'Jag', startDate: day(10), followUpDate: day(52), caseId: 'SP-022', goalIds: ['demo-mal-2'], evaluations: [] },
-      { ...base('demo-insats-3'), title: 'Tydlig lektionsstruktur', purpose: 'Göra start och instruktion förutsägbar', scope: { level: 'Organisation', unit: 'Arbetslag 4–6' }, status: 'Pågår', responsible: 'Jag', startDate: day(-20), followUpDate: day(20), caseId: 'SP-021', goalIds: [], evaluations: [] },
+      { ...base('demo-insats-1'), title: 'Upprepad läsning', purpose: 'Öka läsflytet', frequency: '3 pass i veckan, 15 minuter', scope: { level: 'Individ', studentId: 'demo-elev-a' }, status: 'Pågår', responsible: 'Jag', startDate: day(-42), followUpDate: day(6), caseId: 'SP-023', goalIds: ['demo-mal-1'], sessions: [session(1, -12, true), session(2, -10, true), session(3, -7, false, 'Fiktivt exempel. Vikarie, passet ställdes in.'), session(4, -5, true), session(5, -3, true)], evaluations: [{ date: day(-14), fidelity: 'Delvis', effect: 'Fiktivt exempel. Flytet ökar de veckor passen blir av.', decision: 'Justera' }] },
+      { ...base('demo-insats-2'), title: 'Läsgrupp med gemensam text', purpose: 'Stärka avkodning och läslust', frequency: '2 pass i veckan, 30 minuter', scope: { level: 'Grupp', group: 'Årskurs 2, läsgrupp', studentIds: ['demo-elev-b'] }, status: 'Planerad', responsible: 'Jag', startDate: day(10), followUpDate: day(52), caseId: 'SP-022', goalIds: ['demo-mal-2'], sessions: [], evaluations: [] },
+      { ...base('demo-insats-3'), title: 'Tydlig lektionsstruktur', purpose: 'Göra start och instruktion förutsägbar', frequency: 'Varje lektion', scope: { level: 'Organisation', unit: 'Arbetslag 4–6' }, status: 'Pågår', responsible: 'Jag', startDate: day(-20), followUpDate: day(20), caseId: 'SP-021', goalIds: [], sessions: [], evaluations: [] },
     ],
     reminders: [
       { ...base('demo-paminnelse-1'), title: 'Boka tid för läsuppföljning', dueDate: day(3), done: false, link: { kind: 'student', id: 'demo-elev-a' } },
