@@ -24,7 +24,7 @@ export function InterventionsPage({ interventions, students, cases, onSelect, on
   return (
     <div className="page">
       <div className="page-heading">
-        <div><div className="eyebrow">SPECIALPEDAGOGISKT ARBETE</div><h1>Stödinsatser</h1><p className="lead">Planera, följ genomförandet och utvärdera effekten.</p></div>
+        <div><h1>Stödinsatser</h1><p className="lead">Planera, följ genomförandet och utvärdera effekten.</p></div>
         <button className="btn primary" onClick={onNew}><Plus size={16} /> Ny insats</button>
       </div>
       <div className="level-grid" role="group" aria-label="Filtrera på nivå">
@@ -41,7 +41,7 @@ export function InterventionsPage({ interventions, students, cases, onSelect, on
       </div>
       {endedCount > 0 && <label className="check-row"><input type="checkbox" checked={showEnded} onChange={(e) => setShowEnded(e.target.checked)} /> Visa avslutade ({endedCount})</label>}
       <div className="panel table-panel">
-        {listed.length > 0 && <div className="table-head intervention-cols" aria-hidden="true"><span>INSATS</span><span>GÄLLER</span><span>GENOMFÖRT</span><span>HÄRNÄST</span><span>STATUS</span><span /></div>}
+        {listed.length > 0 && <div className="table-head intervention-cols" aria-hidden="true"><span>Insats</span><span>Gäller</span><span>Genomfört</span><span>Härnäst</span><span>Status</span><span /></div>}
         {listed.map((i) => {
           const count = countSessions(i.sessions)
           const next = nextDate(i)

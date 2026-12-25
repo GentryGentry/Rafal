@@ -38,7 +38,7 @@ export function ReminderModal({ reminder, date, workspace, onClose, onSave, onDe
   }
 
   return (
-    <Modal eyebrow="PÅMINNELSE" title={reminder ? 'Ändra påminnelse' : 'Ny påminnelse'} submitLabel="Spara påminnelse" disabled={!title.trim() || !dueDate || personalNumber} onClose={onClose}
+    <Modal title={reminder ? 'Ändra påminnelse' : 'Ny påminnelse'} submitLabel="Spara påminnelse" disabled={!title.trim() || !dueDate || personalNumber} onClose={onClose}
       onSubmit={() => onSave({ ...(reminder ?? { ...newRecord(), done: false }), title: title.trim(), dueDate, link })}>
       <label>Vad ska du komma ihåg?<input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex. Boka tid med arbetslaget" /></label>
       {personalNumber && <PersonalNumberError />}

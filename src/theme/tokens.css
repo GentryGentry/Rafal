@@ -87,9 +87,9 @@
   /* Liquid Glass – bara navigation, dialoger och notiser. Aldrig bakom elevtext. */
   --r-glass: 20px;
   --ambient:
-    radial-gradient(60vmax 50vmax at 0% 0%, rgba(255, 179, 199, 0.42), transparent 70%),
-    radial-gradient(50vmax 45vmax at 100% 10%, rgba(205, 196, 255, 0.4), transparent 70%),
-    radial-gradient(60vmax 50vmax at 15% 100%, rgba(255, 214, 178, 0.45), transparent 70%);
+    radial-gradient(60vmax 50vmax at 0% 0%, rgba(255, 179, 199, 0.2), transparent 70%),
+    radial-gradient(50vmax 45vmax at 100% 10%, rgba(214, 210, 236, 0.2), transparent 70%),
+    radial-gradient(60vmax 50vmax at 15% 100%, rgba(255, 224, 200, 0.16), transparent 70%);
   --glass-tint: rgba(255, 255, 255, 0.62);
   --glass-tint-thick: rgba(255, 255, 255, 0.8);
   --glass-tint-solid: rgba(255, 255, 255, 0.95);
@@ -100,14 +100,18 @@
   --glass-solid: #ffffff;
   --glass-line: rgba(23, 23, 28, 0.1);
   --glass-hover: rgba(23, 23, 28, 0.06);
-  --glass-active: rgba(255, 179, 199, 0.5);
+  --glass-active: rgba(255, 179, 199, 0.38);
   --glass-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.55), inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(255, 255, 255, 0.7);
   --glass-edge-dark: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.35);
-  --glass-pill-edge: inset 0 1px 1px rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 1px 3px rgba(168, 23, 79, 0.16);
-  --glass-shadow: 0 0 0 0.5px rgba(23, 23, 28, 0.12), 0 8px 28px rgba(23, 23, 28, 0.1);
+  --glass-shadow: 0 0 0 0.5px rgba(23, 23, 28, 0.12), 0 1px 2px rgba(23, 23, 28, 0.04), 0 6px 20px rgba(23, 23, 28, 0.06);
   --glass-shadow-pop: 0 0 0 0.5px rgba(23, 23, 28, 0.16), 0 24px 70px rgba(23, 23, 28, 0.28);
 
   /* Rörelse */
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1); /* ytor som kommer in: snabb start, mjukt stopp */
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --dur-fast: 120ms;
+  --dur-surface: 240ms;
+
+  /* Pil i listrutor. Webbläsarens egen ser olika ut överallt. Färgen är --text-3 */
+  --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2366656e' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 6.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
 }
