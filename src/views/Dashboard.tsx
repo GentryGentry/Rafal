@@ -1,14 +1,23 @@
-import { AlarmClock, ArrowRight, Check, CheckCircle2, ChevronRight, ClipboardList, Clock3, FileText, Lightbulb, Plus, ShieldCheck, Sparkles } from 'lucide-react'
+import { AlarmClock, ArrowRight, CheckCircle2, ChevronRight, ClipboardList, Clock3, FileText, Lightbulb, Plus, ShieldCheck, Sparkles } from 'lucide-react'
 import { AREAS, INTERVENTION_AREA } from '../areas'
-import { DateBadge, Empty, Stat, StatusBadge } from '../components/ui'
+import { DatedRow } from '../components/DatedRow'
+import { Empty, Stat, StatusBadge } from '../components/ui'
 import { sortCases } from '../domain/cases'
 import { formatLongDate, formatRelative } from '../domain/dates'
-import { collectReminders } from '../domain/reminders'
+import { collectReminders, type DatedItem } from '../domain/reminders'
 import { STAGES, type ReminderLink, type Workspace } from '../domain/types'
 
-type Props = { workspace: Workspace; onOpen: (link: ReminderLink) => void; onReminderDone: (id: string) => void; onNew: () => void; onNavigate: (s: string) => void }
+type Props = {
+  workspace: Workspace
+  onOpen: (link: ReminderLink) => void
+  onOpenItem: (item: DatedItem) => void
+  onToggleReminder: (id: string) => void
+  onNewReminder: () => void
+  onNew: () => void
+  onNavigate: (s: string) => void
+}
 
-export function Dashboard({ workspace, onOpen, onReminderDone, onNew, onNavigate }: Props) {
+export function Dashboard({ workspace, onOpen, onOpenItem, onToggleReminder, onNewReminder, onNew, onNavigate }: Props) {
   const { cases, interventions } = workspace
   const now = new Date()
   const active = cases.filter((c) => c.status !== 'Avslutat')
@@ -48,17 +57,8 @@ export function Dashboard({ workspace, onOpen, onReminderDone, onNew, onNavigate
           </div>
         </section>
         <section className="panel next-panel">
-          <div className="section-heading"><div><h2>Kommande uppföljningar</h2><p>Försenade och de närmaste 14 dagarna.</p></div><AlarmClock size={18} className="muted-icon" aria-hidden="true" /></div>
-          {reminders.map(({ key, title, context, dueDate, state, link, ownId }) => (
-            <div className="reminder-row" key={key}>
-              <button className="todo-item" disabled={!link} onClick={() => link && onOpen(link)}>
-                <div className={`todo-dot ${state}`} aria-hidden="true" />
-                <div><b>{title}</b><p>{context}</p></div>
-                <DateBadge date={dueDate} label="Datum" />
-              </button>
-              {ownId && <button className="icon-btn" onClick={() => onReminderDone(ownId)} aria-label={`Markera ”${title}” som klar`} title="Klar"><Check size={15} /></button>}
-            </div>
-          ))}
+          <div className="section-heading"><div><h2>Kommande uppföljningar</h2><p>Försenade och de närmaste 14 dagarna.</p></div><button className="text-btn" onClick={onNewReminder}><Plus size={14} /> Påminnelse</button></div>
+          {reminders.map((item) => <DatedRow key={item.key} item={item} onOpen={onOpenItem} onToggle={onToggleReminder} />)}
           {!reminders.length && <div className="all-clear"><CheckCircle2 size={16} aria-hidden="true" /> Inga uppföljningar de närmaste två veckorna.</div>}
           <div className="tip-card"><div className="tip-icon"><Lightbulb size={17} aria-hidden="true" /></div><div><b>Påbörja utvärderingen i god tid</b><p>Ärenden, insatser och mål dyker upp här 14 dagar i förväg, så att du hinner samla in underlag.</p></div></div>
         </section>

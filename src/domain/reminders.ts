@@ -2,21 +2,25 @@ import { dueState, type DueState } from './dates'
 import { scopeLabel } from './interventions'
 import type { IsoDate, ReminderLink, Workspace } from './types'
 
-export type ReminderItem = {
+/** Något med ett datum: ett ärende, en insats, ett mål eller en egen påminnelse. */
+export type DatedItem = {
   key: string
   title: string
   /** Vad det gäller, t.ex. ärendet eller eleven. */
   context: string
   dueDate: IsoDate
-  state: Exclude<DueState, 'planned'>
+  state: DueState
   link: ReminderLink | null
   /** Satt bara för egna påminnelser, som går att bocka av. */
   ownId: string | null
+  /** Bara egna påminnelser kan vara klara. Övriga försvinner när ärendet, insatsen eller målet avslutas. */
+  done: boolean
 }
 
-/** Allt som kräver uppmärksamhet nu: försenat först, sedan närmast i tid. */
-export function collectReminders(w: Workspace, now: Date = new Date()): ReminderItem[] {
-  const items: Omit<ReminderItem, 'state'>[] = []
+/** Allt med datum, tidigast först. Avbockade påminnelser är med, för kalendern. */
+export function collectDated(w: Workspace, now: Date = new Date()): DatedItem[] {
+  const items: Omit<DatedItem, 'state' | 'done'>[] = []
+  const finished = new Set(w.reminders.filter((r) => r.done).map((r) => r.id))
 
   for (const c of w.cases) {
     if (c.status !== 'Avslutat' && c.followUpDate) {
@@ -37,13 +41,24 @@ export function collectReminders(w: Workspace, now: Date = new Date()): Reminder
     }
   }
   for (const r of w.reminders) {
-    if (!r.done) items.push({ key: `reminder:${r.id}`, title: r.title, context: 'Egen påminnelse', dueDate: r.dueDate, link: r.link, ownId: r.id })
+    items.push({ key: `reminder:${r.id}`, title: r.title, context: ['Egen påminnelse', r.link && linkLabel(r.link, w)].filter(Boolean).join(' · '), dueDate: r.dueDate, link: r.link, ownId: r.id })
   }
 
   return items
-    .flatMap((item) => {
-      const state = dueState(item.dueDate, now)
-      return state === 'planned' ? [] : [{ ...item, state }]
-    })
+    .map((item) => ({ ...item, state: dueState(item.dueDate, now), done: item.ownId !== null && finished.has(item.ownId) }))
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+}
+
+/** Det som kräver uppmärksamhet nu: försenat först, sedan närmast i tid. */
+export function collectReminders(w: Workspace, now: Date = new Date()): DatedItem[] {
+  return collectDated(w, now).filter((item) => !item.done && item.state !== 'planned')
+}
+
+/** Namnet på det en länk pekar på. */
+export function linkLabel({ kind, id }: ReminderLink, w: Workspace): string {
+  switch (kind) {
+    case 'case': return id
+    case 'student': return w.students.find((s) => s.id === id)?.alias ?? 'Okänd elev'
+    case 'intervention': return w.interventions.find((i) => i.id === id)?.title ?? 'Okänd insats'
+  }
 }

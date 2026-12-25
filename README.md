@@ -37,7 +37,8 @@ npm run preview
 - Arbetsområden för kartläggning, stödinsatser, handledning, elevhälsa, läs/skriv, matematik och skolutveckling.
 - Elevprofiler med nuläge, styrkor, mål och mättillfällen, och en graf över utvecklingen mot målet.
 - Stödinsatser för elev, grupp eller organisation: planera, logga varje tillfälle, utvärdera och besluta om nästa steg.
-- Översikten påminner om ärenden, insatser, mål och egna påminnelser. Det går inte att skapa egna påminnelser i appen ännu.
+- Översikten påminner om ärenden, insatser, mål och egna påminnelser.
+- Månadskalender med veckonummer som samlar allt som har ett datum. Den är inte kopplad till någon extern kalender.
 - Lokal lagring i webbläsaren med versionerat format och migrering från 1.0 och 1.1. Data som inte går att läsa kopieras till `sph-data-backup` innan den ersätts.
 - Fiktiva exempeldata som kan återställas.
 
@@ -50,7 +51,7 @@ Innan verklig verksamhetsanvändning krävs bland annat beslut från huvudman/IT
 ## Struktur
 
 - `src/domain/` – datamodell, datumlogik, påminnelser, lagring och tester (ingen React här, så logiken kan flyttas till en backend)
-- `src/views/` – sidor: översikt, elever, elevprofil, stödinsatser, insatsdetalj, ärenden, ärendedetalj, arbetsområde
+- `src/views/` – sidor: översikt, kalender, elever, elevprofil, stödinsatser, insatsdetalj, ärenden, ärendedetalj, arbetsområde
 - `src/components/` – återanvändbara delar: meny, modal, märken
 - `src/App.tsx` – navigering och state
 - `src/styles.css` – visuell design (typsnitt ligger lokalt via @fontsource, inga anrop till Google Fonts)
@@ -58,8 +59,7 @@ Innan verklig verksamhetsanvändning krävs bland annat beslut från huvudman/IT
 ## Vidareutveckling
 
 Nästa rimliga steg är:
-1. Skapa egna påminnelser och visa allt i en kalender.
-2. Införa inloggning och organisations-/teamstruktur.
-3. Byta lokal lagring mot godkänd backend.
-4. Lägga till versionshanterade mallar och export.
-5. Koppla AI först när personuppgifts- och leverantörsfrågor är godkända.
+1. Införa inloggning och organisations-/teamstruktur.
+2. Byta lokal lagring mot godkänd backend.
+3. Lägga till versionshanterade mallar och export.
+4. Koppla AI först när personuppgifts- och leverantörsfrågor är godkända.

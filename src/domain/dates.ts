@@ -20,7 +20,7 @@ function startOfDay(d: Date): number {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
 }
 
-function parseIsoDate(iso: IsoDate): Date {
+export function parseIsoDate(iso: IsoDate): Date {
   const [y, m, d] = iso.slice(0, 10).split('-').map(Number)
   return new Date(y, m - 1, d)
 }

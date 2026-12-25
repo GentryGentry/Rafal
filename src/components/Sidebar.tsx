@@ -1,4 +1,4 @@
-import { ClipboardList, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Users } from 'lucide-react'
+import { CalendarDays, ClipboardList, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { AREAS } from '../areas'
 import { GlassLayer } from '../glass/GlassLayer'
@@ -6,6 +6,7 @@ import logo from '../logo.svg'
 
 const MAIN_NAV = [
   { label: 'Översikt', icon: LayoutDashboard },
+  { label: 'Kalender', icon: CalendarDays },
   { label: 'Elever', icon: Users },
   { label: 'Ärenden', icon: ClipboardList },
 ]
