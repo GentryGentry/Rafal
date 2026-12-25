@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, Check, Copy, ListTodo, Plus, ShieldCheck, Sparkles, Target } from 'lucide-react'
+import { ArrowLeft, Check, Copy, Plus, ShieldCheck, Sparkles } from 'lucide-react'
 import { InterventionPanel } from '../components/InterventionList'
 import { DueBadge, StatusBadge } from '../components/ui'
 import { formatRelative } from '../domain/dates'
@@ -57,7 +57,7 @@ export function CaseDetail({ item, students, interventions, backLabel, onBack, o
     <div className="page detail-page">
       <button className="back-link" onClick={onBack}><ArrowLeft size={15} aria-hidden="true" /> Tillbaka till {backLabel}</button>
       <div className="detail-heading">
-        <div><div className="eyebrow">{item.id} · {item.area.toUpperCase()}</div><h1>{item.title}</h1><p className="lead">{item.grade} <span>·</span> Ändrad {formatRelative(item.updatedAt).toLowerCase()}</p></div>
+        <div><div className="eyebrow">{item.id} · {item.area}</div><h1>{item.title}</h1><p className="lead">{item.grade} <span>·</span> Ändrad {formatRelative(item.updatedAt).toLowerCase()}</p></div>
         <div className="detail-actions"><DueBadge item={item} /><StatusBadge status={item.status} /></div>
       </div>
       <div className="detail-tabs" role="tablist">
@@ -79,11 +79,8 @@ export function CaseDetail({ item, students, interventions, backLabel, onBack, o
             </ol>
           </section>
           <section className="panel">
-            <div className="section-heading"><div><h2>Nästa steg</h2><p>Det viktigaste att göra härnäst.</p></div><Target size={17} className="muted-icon" aria-hidden="true" /></div>
-            <div className="next-action">
-              <div className="next-action-icon"><ListTodo size={18} aria-hidden="true" /></div>
-              <textarea aria-label="Nästa steg" value={nextDraft} onChange={(e) => setNextDraft(e.target.value)} onBlur={saveNext} rows={2} placeholder="Vad ska göras härnäst, och av vem?" />
-            </div>
+            <div className="section-heading"><div><h2>Nästa steg</h2><p>Det viktigaste att göra härnäst.</p></div></div>
+            <textarea className="next-action" aria-label="Nästa steg" value={nextDraft} onChange={(e) => setNextDraft(e.target.value)} onBlur={saveNext} rows={2} placeholder="Vad ska göras härnäst, och av vem?" />
             <label className="field-label">Planerad uppföljning / utvärdering
               <input type="date" value={item.followUpDate ?? ''} onChange={(e) => onUpdate({ followUpDate: e.target.value || null })} />
             </label>
@@ -112,7 +109,7 @@ export function CaseDetail({ item, students, interventions, backLabel, onBack, o
 
       {tab === 'Reflektionsstöd' && (
         <section className="panel ai-panel">
-          <div className="ai-header"><div className="ai-symbol"><Sparkles size={18} aria-hidden="true" /></div><div><h2>Pedagogiskt reflektionsstöd</h2><p>Frågor att använda som stöd i din professionella analys.</p></div><span className="local-label">INGEN AI-KOPPLING</span></div>
+          <div className="ai-header"><div className="ai-symbol"><Sparkles size={18} aria-hidden="true" /></div><div><h2>Pedagogiskt reflektionsstöd</h2><p>Frågor att använda som stöd i din professionella analys.</p></div><span className="local-label">Ingen AI-koppling</span></div>
           <h3>Frågor att överväga</h3>
           {item.questions.map((q, i) => (
             <label className="question-row" key={q}>

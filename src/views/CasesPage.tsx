@@ -16,7 +16,7 @@ export function CasesPage({ cases, query, setQuery, status, setStatus, sort, set
   return (
     <div className="page">
       <div className="page-heading">
-        <div><div className="eyebrow">ARBETSHANTERING</div><h1>Ärenden</h1><p className="lead">Samla, prioritera och följ varje process från signal till utvärdering.</p></div>
+        <div><h1>Ärenden</h1><p className="lead">Samla, prioritera och följ varje process från signal till utvärdering.</p></div>
         <button className="btn primary" onClick={onNew}><Plus size={16} /> Nytt ärende</button>
       </div>
       <div className="toolbar">
@@ -25,7 +25,7 @@ export function CasesPage({ cases, query, setQuery, status, setStatus, sort, set
         <div className="filterbox"><ArrowDownUp size={15} aria-hidden="true" /><select aria-label="Sortera" value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>{Object.entries(SORTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
       </div>
       <div className="panel table-panel">
-        <div className="table-head" aria-hidden="true"><span>ÄRENDE</span><span>OMRÅDE</span><span>STATUS</span><span>UPPFÖLJNING</span><span>PRIORITET</span><span>ÄNDRAD</span><span /></div>
+        <div className="table-head" aria-hidden="true"><span>Ärende</span><span>Område</span><span>Status</span><span>Uppföljning</span><span>Prioritet</span><span>Ändrad</span><span /></div>
         {cases.map((c) => (
           <button className="table-row" key={c.id} onClick={() => onSelect(c.id)}>
             <div className="table-case"><b>{c.title}</b><span>{c.id} · {c.grade}</span></div>

@@ -53,7 +53,7 @@ export function InterventionDetail({ intervention: i, students, goals, measureme
       <button className="back-link" onClick={onBack}><ArrowLeft size={15} aria-hidden="true" /> Tillbaka till {backLabel}</button>
       <div className="detail-heading">
         <div>
-          <div className="eyebrow">STÖDINSATS · {i.scope.level.toUpperCase()}</div><h1>{i.title}</h1><p className="lead">{scopeLabel(i.scope, students)}</p>
+          <div className="eyebrow">Stödinsats · {i.scope.level}</div><h1>{i.title}</h1><p className="lead">{scopeLabel(i.scope, students)}</p>
           <div className="badge-row"><InterventionBadge status={i.status} />{next && <DateBadge {...next} />}</div>
         </div>
         <div className="detail-actions">

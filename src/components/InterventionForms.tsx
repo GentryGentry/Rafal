@@ -69,7 +69,7 @@ export function InterventionModal({ intervention, preset, students, goals, cases
   }
 
   return (
-    <Modal eyebrow="STÖDINSATS" title={intervention ? 'Ändra insats' : 'Ny insats'} submitLabel="Spara insats" disabled={!ok} onClose={onClose} onSubmit={save}>
+    <Modal title={intervention ? 'Ändra insats' : 'Ny insats'} submitLabel="Spara insats" disabled={!ok} onClose={onClose} onSubmit={save}>
       <label>Vad ska göras?<input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex. Upprepad läsning" /></label>
       <label>Nivå<select value={level} onChange={(e) => setLevel(e.target.value as InterventionLevel)}>{INTERVENTION_LEVELS.map((l) => <option key={l}>{l}</option>)}</select></label>
       {level === 'Individ' && (

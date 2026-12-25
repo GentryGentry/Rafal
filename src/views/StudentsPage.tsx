@@ -17,14 +17,14 @@ export function StudentsPage({ students, goals, measurements, onSelect, onNew }:
   return (
     <div className="page">
       <div className="page-heading">
-        <div><div className="eyebrow">KUNSKAPSUTVECKLING</div><h1>Elever</h1><p className="lead">Nuläge, mål och utveckling över tid.</p></div>
+        <div><h1>Elever</h1><p className="lead">Nuläge, mål och utveckling över tid.</p></div>
         <button className="btn primary" onClick={onNew}><Plus size={16} /> Lägg till elev</button>
       </div>
       {archivedCount > 0 && (
         <label className="check-row"><input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} /> Visa arkiverade ({archivedCount})</label>
       )}
       <div className="panel table-panel">
-        {listed.length > 0 && <div className="table-head student-cols" aria-hidden="true"><span>ELEV</span><span>UTVECKLINGSOMRÅDEN</span><span>AKTIVA MÅL</span><span>SENAST MÄTT</span><span /></div>}
+        {listed.length > 0 && <div className="table-head student-cols" aria-hidden="true"><span>Elev</span><span>Utvecklingsområden</span><span>Aktiva mål</span><span>Senast mätt</span><span /></div>}
         {listed.map((s) => {
           const { activeGoals, lastMeasured } = summarizeStudent(s.id, goals, measurements)
           return (

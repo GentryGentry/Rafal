@@ -13,9 +13,12 @@ Appen är ett arbetsverktyg som används hela dagen. Därför är **Linear stomm
 
 1. **Rosa är aldrig text på ljus botten.** Kontrasten är 1,7:1. Text på rosa är `--on-accent` (10,7:1). Rosa som textfärg är `--accent-ink` (7,2:1).
 2. **Rosa betyder "din handling" eller "här är du".** Primärknapp, aktiv meny, aktuellt steg, fokus. Aldrig status.
-3. **Status har egna färger** (`--info`, `--warn`, `--danger`, `--success`, `--violet`). De är dämpade och klarar WCAG AA.
+3. **Status är en färgad punkt, inte en färgad yta** (`--info`, `--warn`, `--success`, `--violet`). Bara det som är försenat får färgad bakgrund (`--danger`). Är allt färgat syns inget som är bråttom.
 4. **Inga nya hex-värden i komponenter.** Allt går via `src/theme/tokens.css`.
-5. **Ton:** vänlig men saklig. Klarnas skämtsamma ton passar inte i elevhälsoärenden.
+5. **Versal begynnelsebokstav, aldrig VERSALER.** Ingen överrubrik som upprepar menyn. Överrubrik används bara när den säger något nytt, som ärendets nummer.
+6. **Fet stil är för rubriker och etiketter.** Det användaren skriver i ett fält är normalt.
+7. **Ikoner ska skilja saker åt.** Samma ikon på varje rad i en lista säger inget och tas bort.
+8. **Ton:** vänlig men saklig. Klarnas skämtsamma ton passar inte i elevhälsoärenden.
 
 ## Liquid Glass
 
@@ -23,14 +26,24 @@ Glas är ett eget lager för **navigation, dialoger och notiser** som svävar ov
 
 | Glas | Alltid täckande |
 |---|---|
-| Sidomeny, toppfält, dialog, notis | Kort, tabeller, elevtext, formulärfält |
+| Sidomeny, toppfält, flikrad (mobil), dialog, notis | Kort, tabeller, elevtext, formulärfält |
 
 1. **Aldrig glas på glas.** Aktiv meny och primärknapp har bara färg och ljuskant, ingen egen oskärpa.
 2. **Text på glas är `--text` eller `--text-2`**, aldrig `--text-3`. Bakgrunden varierar när innehållet rullar.
 3. **Ljusbrytningen är en bonus.** Bara Chromium på dator ritar den. Safari, Firefox och pekskärmar får frostat glas, så inget får bygga på att linsen syns.
 4. **Respektera systemet.** `prefers-reduced-transparency` och `prefers-contrast: more` ger täckande ytor.
 
+5. **Ingen ljusbrytning runt formulär.** Dialoger har frostat glas utan lins (`refract={false}`).
+
 Nytt glaselement: sätt klassen `glass`, lägg `<GlassLayer />` som första barn och ge elementet `position`, `z-index` och vid behov `--glass-radius`.
+
+## Rörelse
+
+Dialog, notis och Mer-menyn kommer in på 240 ms med `--ease-out`. Knappar svarar när de trycks ned. Listor och sidbyten animeras inte, eftersom de används hela dagen. Med `prefers-reduced-motion` blir allt en kort toning.
+
+## Mobil
+
+Under 760 px ersätts sidomenyn av en flikrad längst ned (`src/components/MobileNav.tsx`). Arbetsområdena ligger under Mer. Formulärfält har 16 px text, annars zoomar iOS in sidan.
 
 ## Namn och logga
 
@@ -44,6 +57,6 @@ Appen heter **DASH**. Loggan är fyra rutor, som på en dashboard, som formar et
 - `src/theme/glass.css` – glasmaterialet och var det används
 - `src/glass/` – ljusbrytningen (linskarta och SVG-filter)
 
-Skärmbilder på glaset ligger i `glas/`. Skärmbilder före och efter ligger i `fore/` och `efter/`.
+Skärmbilder på nuvarande design ligger i `stramare/`. Skärmbilder på glaset ligger i `glas/`. Skärmbilder före och efter ligger i `fore/` och `efter/`.
 
 Formulär på mobil och låga skärmar har tätare glas (`--glass-tint-solid`), eftersom oskärpan kan utebli när en lång dialog rullar.

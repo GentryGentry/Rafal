@@ -4,7 +4,7 @@ import { AREAS } from '../areas'
 import { GlassLayer } from '../glass/GlassLayer'
 import logo from '../logo.svg'
 
-const MAIN_NAV = [
+export const MAIN_NAV = [
   { label: 'Översikt', icon: LayoutDashboard },
   { label: 'Kalender', icon: CalendarDays },
   { label: 'Elever', icon: Users },
@@ -29,15 +29,14 @@ export function Sidebar({ active, open, openCount, onToggle, onNavigate }: { act
       <GlassLayer refract={false} />
       <div className="brand">
         <img className="brand-mark" src={logo} alt="" />
-        {open && <div><div className="brand-name">DASH</div><div className="brand-sub">ARBETSRUM</div></div>}
+        {open && <div><div className="brand-name">DASH</div><div className="brand-sub">Arbetsrum</div></div>}
         <button className="icon-btn sidebar-toggle" onClick={onToggle} aria-label={open ? 'Fäll in menyn' : 'Fäll ut menyn'} title={open ? 'Fäll in menyn' : 'Fäll ut menyn'}>
           {open ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
         </button>
       </div>
       <nav className="main-nav" aria-label="Huvudmeny">
-        {open && <div className="workspace-label">ARBETSUTRYMME</div>}
         {MAIN_NAV.map((n) => item(n.label, n.icon, n.label === 'Ärenden' ? <span className="nav-count">{openCount}</span> : null))}
-        {open && <div className="workspace-label section-label">SPECIALPEDAGOGISKT</div>}
+        {open && <div className="workspace-label section-label">Arbetsområden</div>}
         {AREAS.map((a) => item(a.name, a.icon, a.kind === 'library' ? <span className="nav-soon">Snart</span> : null))}
       </nav>
       <div className="sidebar-bottom">
