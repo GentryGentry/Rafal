@@ -52,7 +52,7 @@ export function InterventionModal({ intervention, preset, students, goals, cases
 
   const ended = intervention?.status === 'Avslutad'
   const badOrder = startDate !== '' && followUpDate !== '' && followUpDate < startDate
-  const personalNumber = [title, group, unit, purpose, responsible].some(containsPersonalNumber)
+  const personalNumber = [title, group, unit, purpose, frequency, responsible].some(containsPersonalNumber)
   const scopeOk = level === 'Individ' ? studentId !== '' : level === 'Grupp' ? group.trim() !== '' : unit.trim() !== ''
   const ok = title.trim() !== '' && scopeOk && (followUpDate !== '' || ended) && !badOrder && !personalNumber
 

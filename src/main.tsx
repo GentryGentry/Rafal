@@ -9,6 +9,7 @@ import './theme/students.css'
 import './theme/glass.css'
 import './theme/interventions.css'
 import './theme/calendar.css'
+import './theme/overview.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode><App /></StrictMode>,

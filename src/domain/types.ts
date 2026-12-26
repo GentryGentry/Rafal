@@ -32,7 +32,12 @@ export type CaseItem = Ownership & {
   phase: number
   notes: string
   questions: string[]
+  /** Reflektionsfrågor som är avbockade, som text så att de tål att listan ändras. */
+  questionsDone: string[]
 }
+
+/** Resultatet av en uppföljning. Tomt outcome betyder att den bara flyttades. */
+export type FollowUp = { outcome: string; next: string; nextDate: IsoDate | null }
 
 export const STAGES = [
   'Signal',

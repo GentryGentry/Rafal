@@ -1,11 +1,32 @@
-import { dueState, type DueState } from './dates'
-import type { CaseItem, Priority, Status } from './types'
+import { addDays, dueState, formatFullDate, toIsoDate, type DueState } from './dates'
+import type { CaseItem, FollowUp, IsoDate, Priority, Status } from './types'
 
 export type FollowUpState = DueState | 'none'
 
 export function followUpState(c: CaseItem, now: Date = new Date()): FollowUpState {
   if (c.status === 'Avslutat' || !c.followUpDate) return 'none'
   return dueState(c.followUpDate, now)
+}
+
+/** Fyra veckor framåt är förvalt. Går alltid att byta. */
+export const suggestedCaseFollowUp = (from: Date = new Date()): IsoDate => toIsoDate(addDays(from, 28))
+
+/** Lägger till en daterad anteckning sist. Rubriken säger vad det är, om det inte är en vanlig anteckning. */
+export function appendNote(notes: string, text: string, now: Date = new Date(), heading?: string): string {
+  const stamp = [formatFullDate(toIsoDate(now)), heading].filter(Boolean).join(' · ')
+  return [notes, [stamp, text].filter(Boolean).join('\n')].filter(Boolean).join('\n\n')
+}
+
+/** Uppföljningen sparas i anteckningarna. Flyttas datumet syns det också, så att en försening aldrig försvinner utan spår. */
+export function recordFollowUp(c: CaseItem, { outcome, next, nextDate }: FollowUp, now: Date = new Date()): CaseItem {
+  let notes = c.notes
+  if (outcome) notes = appendNote(notes, outcome, now, 'Uppföljning')
+  else if (nextDate !== c.followUpDate && nextDate) {
+    notes = appendNote(notes, '', now, c.followUpDate ? `Uppföljningen flyttades från ${formatFullDate(c.followUpDate)} till ${formatFullDate(nextDate)}` : `Uppföljning planerades till ${formatFullDate(nextDate)}`)
+  }
+  // "Behöver följas upp" är inte längre sant när uppföljningen är gjord.
+  const status = outcome && c.status === 'Behöver följas upp' ? 'Pågår' : c.status
+  return { ...c, notes, status, next, followUpDate: nextDate, updatedAt: now.toISOString() }
 }
 
 export function nextCaseId(cases: CaseItem[]): string {

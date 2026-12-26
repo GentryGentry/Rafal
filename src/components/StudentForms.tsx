@@ -12,16 +12,18 @@ export function StudentModal({ suggestedAlias, onClose, onSave }: { suggestedAli
   const [alias, setAlias] = useState(suggestedAlias)
   const [grade, setGrade] = useState('')
   const hasPersonalNumber = containsPersonalNumber(alias)
+  const gradeError = containsPersonalNumber(grade)
 
   function save() {
     onSave({ ...newRecord(), alias: alias.trim(), grade: grade.trim() || 'Ej angiven', developmentAreas: [], strengths: '', currentState: '', archived: false })
   }
 
   return (
-    <Modal title="Lägg till elev" submitLabel="Lägg till elev" disabled={!alias.trim() || hasPersonalNumber} onClose={onClose} onSubmit={save}>
+    <Modal title="Lägg till elev" submitLabel="Lägg till elev" disabled={!alias.trim() || hasPersonalNumber || gradeError} onClose={onClose} onSubmit={save}>
       <label>Benämning<input autoFocus value={alias} onChange={(e) => setAlias(e.target.value)} aria-invalid={hasPersonalNumber} /></label>
       {hasPersonalNumber && <PersonalNumberError hint={`Använd till exempel ”${suggestedAlias}”.`} />}
       <label>Årskurs / grupp<input value={grade} onChange={(e) => setGrade(e.target.value)} placeholder="Ex. Årskurs 4" /></label>
+      {gradeError && <PersonalNumberError />}
       <div className="privacy-note"><ShieldCheck size={16} aria-hidden="true" /><span>Skriv aldrig elevens namn. Prototypen sparar i webbläsaren utan kryptering.</span></div>
     </Modal>
   )
@@ -39,6 +41,7 @@ export function GoalModal({ studentId, goal, onClose, onSave }: { studentId: str
 
   const from = parseDecimal(baseline)
   const to = parseDecimal(target)
+  const personalNumber = [description, unit].some(containsPersonalNumber)
   const metricOk = !numeric || (unit.trim() !== '' && from !== null && to !== null && from !== to)
   const areas = CASE_AREAS.some((a) => a.name === area) ? CASE_AREAS.map((a) => a.name) : [area, ...CASE_AREAS.map((a) => a.name)]
 
@@ -50,7 +53,7 @@ export function GoalModal({ studentId, goal, onClose, onSave }: { studentId: str
   }
 
   return (
-    <Modal title={goal ? 'Ändra mål' : 'Nytt mål'} submitLabel="Spara mål" disabled={!description.trim() || !metricOk} onClose={onClose} onSubmit={save}>
+    <Modal title={goal ? 'Ändra mål' : 'Nytt mål'} submitLabel="Spara mål" disabled={!description.trim() || !metricOk || personalNumber} onClose={onClose} onSubmit={save}>
       <label>Vad ska eleven kunna?<input autoFocus value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex. Läsa en okänd text med bättre flyt" /></label>
       <div className="form-grid">
         <label>Område<select value={area} onChange={(e) => setArea(e.target.value)}>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>
@@ -73,6 +76,7 @@ export function GoalModal({ studentId, goal, onClose, onSave }: { studentId: str
           {from !== null && from === to && <p className="field-error" role="alert">Nuläge och målvärde kan inte vara samma.</p>}
         </>
       )}
+      {personalNumber && <PersonalNumberError />}
     </Modal>
   )
 }
@@ -84,6 +88,7 @@ export function MeasurementModal({ goal, measurement, onClose, onSave }: { goal:
   const [observation, setObservation] = useState(measurement?.observation ?? '')
 
   const parsed = parseDecimal(value)
+  const personalNumber = containsPersonalNumber(observation)
   const badNumber = value.trim() !== '' && parsed === null
   // Ett sifferlöst tillfälle får sparas även för mätbara mål, så länge något har observerats.
   const hasContent = parsed !== null || observation.trim() !== ''
@@ -93,7 +98,7 @@ export function MeasurementModal({ goal, measurement, onClose, onSave }: { goal:
   }
 
   return (
-    <Modal eyebrow={goal.description} title={measurement ? 'Ändra mättillfälle' : 'Nytt mättillfälle'} submitLabel="Spara mättillfälle" disabled={!date || date > today || badNumber || !hasContent} onClose={onClose} onSubmit={save}>
+    <Modal eyebrow={goal.description} title={measurement ? 'Ändra mättillfälle' : 'Nytt mättillfälle'} submitLabel="Spara mättillfälle" disabled={!date || date > today || badNumber || !hasContent || personalNumber} onClose={onClose} onSubmit={save}>
       <div className="form-grid">
         <label>Datum<input type="date" max={today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
         {(goal.metric || measurement?.value != null) && (
@@ -102,6 +107,7 @@ export function MeasurementModal({ goal, measurement, onClose, onSave }: { goal:
       </div>
       {badNumber && <p className="field-error" role="alert">Skriv ett tal, till exempel 72 eller 72,5.</p>}
       <label>Vad observerades?<textarea value={observation} onChange={(e) => setObservation(e.target.value)} rows={3} placeholder="Det du såg eller hörde, inte tolkningen av det." /></label>
+      {personalNumber && <PersonalNumberError />}
     </Modal>
   )
 }

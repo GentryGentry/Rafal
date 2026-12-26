@@ -1,7 +1,7 @@
 import { addDays, toIsoDate } from './dates'
 import { LOCAL_OWNERSHIP, type CaseItem, type Workspace } from './types'
 
-type SeedCase = Omit<CaseItem, 'updatedAt' | 'followUpDate' | 'studentId' | 'orgId' | 'ownerId'> & { updatedDaysAgo: number; followUpInDays: number | null }
+type SeedCase = Omit<CaseItem, 'updatedAt' | 'followUpDate' | 'studentId' | 'orgId' | 'ownerId' | 'questionsDone'> & { updatedDaysAgo: number; followUpInDays: number | null }
 
 // Fiktiva exempel. Datum räknas relativt till idag så att demon alltid visar försenade och kommande uppföljningar.
 const seed: SeedCase[] = [
@@ -19,6 +19,7 @@ export function createSeedCases(now: Date = new Date()): CaseItem[] {
   return seed.map(({ updatedDaysAgo, followUpInDays, ...rest }) => ({
     ...rest,
     ...LOCAL_OWNERSHIP,
+    questionsDone: [],
     studentId: caseStudent[rest.id] ?? null,
     updatedAt: addDays(now, -updatedDaysAgo).toISOString(),
     followUpDate: followUpInDays === null ? null : toIsoDate(addDays(now, followUpInDays)),

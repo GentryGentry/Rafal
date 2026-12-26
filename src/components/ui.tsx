@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react'
 import { AlarmClock, CalendarDays, Search } from 'lucide-react'
 import { followUpState } from '../domain/cases'
 import { dueState, formatDue } from '../domain/dates'
-import { STAGES, type CaseItem, type InterventionStatus, type IsoDate, type Status } from '../domain/types'
+import { type CaseItem, type InterventionStatus, type IsoDate, type Status } from '../domain/types'
 
 const statusTone: Record<Status, string> = {
   'Pågår': 'blue',
@@ -33,29 +33,6 @@ export function DateBadge({ date, label }: { date: IsoDate; label: string }) {
     <span className={`due-badge ${state}`} title={`${label} ${date}`}>
       <Icon size={12} aria-hidden="true" />{formatDue(date)}
     </span>
-  )
-}
-
-/** Nyckeltal i översiktens rad. "alert" bara när något faktiskt kräver handling. */
-export function Stat({ label, value, sub, alert = false }: { label: string; value: number; sub: string; alert?: boolean }) {
-  return (
-    <div className="stat-cell">
-      <div className="stat-label">{label}</div>
-      <div className={`stat-value ${alert ? 'alert' : ''}`}>{value}</div>
-      <div className="stat-sub">{sub}</div>
-    </div>
-  )
-}
-
-/** Var i processen ärendet är: ett streck per steg, så att det går att räkna. */
-export function StageMeter({ phase }: { phase: number }) {
-  return (
-    <div className="stage-meter">
-      <span>{STAGES[phase]}</span>
-      <div role="progressbar" aria-label="Processteg" aria-valuemin={1} aria-valuemax={STAGES.length} aria-valuenow={phase + 1} aria-valuetext={`Steg ${phase + 1} av ${STAGES.length}: ${STAGES[phase]}`}>
-        {STAGES.map((s, i) => <i key={s} className={i <= phase ? 'on' : ''} />)}
-      </div>
-    </div>
   )
 }
 

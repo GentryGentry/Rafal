@@ -25,7 +25,6 @@ export function MobileNav({ active, onNavigate }: { active: string; onNavigate: 
   function go(label: string) {
     setOpen(false)
     onNavigate(label)
-    window.scrollTo(0, 0)
   }
 
   const current = (label: string) => (active === label ? 'page' as const : undefined)
