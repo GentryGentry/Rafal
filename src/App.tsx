@@ -4,6 +4,7 @@ import { ConfirmDialog, type Confirmation } from './components/ConfirmDialog'
 import { NewCaseModal, type NewCaseInput } from './components/NewCaseModal'
 import { InterventionModal, type InterventionPreset } from './components/InterventionForms'
 import { Sidebar } from './components/Sidebar'
+import { MobileNav } from './components/MobileNav'
 import { ReminderModal } from './components/ReminderModal'
 import { StudentModal } from './components/StudentForms'
 import { INTERVENTION_AREA } from './areas'
@@ -229,13 +230,14 @@ export default function App() {
           <GlassLayer />
           <div className="breadcrumbs"><span>Arbetsrum</span><ChevronRight size={14} aria-hidden="true" /><b>{nav}</b>{current && <><ChevronRight size={14} aria-hidden="true" /><b>{linkName(current)}</b></>}</div>
           <div className="top-actions">
-            <div className="demo-tag"><span aria-hidden="true" /> DEMO · FIKTIVA DATA</div>
+            <div className="demo-tag"><span aria-hidden="true" /> Demo med fiktiva data</div>
             <button className="icon-btn" aria-label="Återställ exempeldata" title="Återställ exempeldata" onClick={resetDemo}><RotateCcw size={16} /></button>
             <button className="icon-btn" aria-label="Hjälp" title="Hjälp" onClick={() => notify('Använd endast fiktiva eller avidentifierade uppgifter')}><CircleHelp size={17} /></button>
           </div>
         </header>
         <div className="content">{page}</div>
       </main>
+      <MobileNav active={nav} onNavigate={navigate} />
       {showNew && <NewCaseModal defaultArea={nav} onClose={closeModal} onCreate={createCase} />}
       {showNewStudent && <StudentModal suggestedAlias={nextAlias(students)} onClose={() => setShowNewStudent(false)} onSave={(s) => { saveStudent(s); setShowNewStudent(false); openStudent(s.id) }} />}
       {newIntervention && <InterventionModal preset={newIntervention} students={students} goals={goals} cases={cases} onClose={() => setNewIntervention(null)} onSave={(i) => { saveIntervention(i, 'Insatsen planerades'); setNewIntervention(null); openIntervention(i.id) }} />}

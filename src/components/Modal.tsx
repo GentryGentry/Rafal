@@ -3,7 +3,8 @@ import { X } from 'lucide-react'
 import { GlassLayer } from '../glass/GlassLayer'
 
 type Props = {
-  eyebrow: string
+  /** Vad dialogen gäller, när rubriken inte räcker. Ex. målets namn. */
+  eyebrow?: string
   title: string
   submitLabel: React.ReactNode
   disabled?: boolean
@@ -27,9 +28,10 @@ export function Modal({ eyebrow, title, submitLabel, disabled = false, onClose, 
   return (
     <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <form className="modal glass" role="dialog" aria-modal="true" aria-labelledby="modal-title" onSubmit={submit}>
-        <GlassLayer />
+        {/* Ingen ljusbrytning: utsmetad text runt ett formulär stör läsningen */}
+        <GlassLayer refract={false} />
         <div className="modal-head">
-          <div><div className="eyebrow">{eyebrow}</div><h2 id="modal-title">{title}</h2></div>
+          <div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h2 id="modal-title">{title}</h2></div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Stäng"><X size={18} /></button>
         </div>
         {children}

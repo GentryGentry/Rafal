@@ -18,7 +18,7 @@ export function StudentModal({ suggestedAlias, onClose, onSave }: { suggestedAli
   }
 
   return (
-    <Modal eyebrow="NY ELEVPROFIL" title="Lägg till elev" submitLabel="Lägg till elev" disabled={!alias.trim() || hasPersonalNumber} onClose={onClose} onSubmit={save}>
+    <Modal title="Lägg till elev" submitLabel="Lägg till elev" disabled={!alias.trim() || hasPersonalNumber} onClose={onClose} onSubmit={save}>
       <label>Benämning<input autoFocus value={alias} onChange={(e) => setAlias(e.target.value)} aria-invalid={hasPersonalNumber} /></label>
       {hasPersonalNumber && <PersonalNumberError hint={`Använd till exempel ”${suggestedAlias}”.`} />}
       <label>Årskurs / grupp<input value={grade} onChange={(e) => setGrade(e.target.value)} placeholder="Ex. Årskurs 4" /></label>
@@ -50,7 +50,7 @@ export function GoalModal({ studentId, goal, onClose, onSave }: { studentId: str
   }
 
   return (
-    <Modal eyebrow="MÅL" title={goal ? 'Ändra mål' : 'Nytt mål'} submitLabel="Spara mål" disabled={!description.trim() || !metricOk} onClose={onClose} onSubmit={save}>
+    <Modal title={goal ? 'Ändra mål' : 'Nytt mål'} submitLabel="Spara mål" disabled={!description.trim() || !metricOk} onClose={onClose} onSubmit={save}>
       <label>Vad ska eleven kunna?<input autoFocus value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex. Läsa en okänd text med bättre flyt" /></label>
       <div className="form-grid">
         <label>Område<select value={area} onChange={(e) => setArea(e.target.value)}>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>

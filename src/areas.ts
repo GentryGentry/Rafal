@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import {
-  BookMarked, BookOpen, Calculator, ClipboardCheck, ClipboardList, FileText,
-  GraduationCap, HeartHandshake, MessageCircle,
+  BookMarked, BookOpen, Calculator, FileSearch, FileText,
+  GraduationCap, HeartHandshake, LifeBuoy, MessageCircle,
 } from 'lucide-react'
 
 export type Area = {
@@ -16,8 +16,8 @@ export type Area = {
 export const INTERVENTION_AREA = 'Stödinsatser'
 
 export const AREAS: Area[] = [
-  { name: 'Kartläggning', icon: ClipboardList, desc: 'Pedagogiska kartläggningar och utredningar', kind: 'cases' },
-  { name: INTERVENTION_AREA, icon: ClipboardCheck, desc: 'Extra anpassningar, särskilt stöd och uppföljning', kind: 'cases' },
+  { name: 'Kartläggning', icon: FileSearch, desc: 'Pedagogiska kartläggningar och utredningar', kind: 'cases' },
+  { name: INTERVENTION_AREA, icon: LifeBuoy, desc: 'Extra anpassningar, särskilt stöd och uppföljning', kind: 'cases' },
   { name: 'Handledning', icon: MessageCircle, desc: 'Lärarsamtal och kollegial handledning', kind: 'cases' },
   { name: 'Läs och skriv', icon: BookOpen, desc: 'Avkodning, läsflyt, språk och skrivutveckling', kind: 'cases' },
   { name: 'Matematik', icon: Calculator, desc: 'Kunskapskartläggning och analys', kind: 'cases' },

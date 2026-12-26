@@ -40,7 +40,7 @@ export function StudentDetail({ student, goals, measurements, cases, interventio
     <div className="page detail-page">
       <button className="back-link" onClick={onBack}><ArrowLeft size={15} aria-hidden="true" /> Tillbaka till {backLabel}</button>
       <div className="detail-heading">
-        <div><div className="eyebrow">ELEVPROFIL{student.archived && ' · ARKIVERAD'}</div><h1>{student.alias}</h1><p className="lead">{student.grade}</p></div>
+        <div><div className="eyebrow">Elevprofil{student.archived && ' · Arkiverad'}</div><h1>{student.alias}</h1><p className="lead">{student.grade}</p></div>
         <div className="detail-actions">
           <button className="btn secondary" onClick={() => onSaveStudent({ ...student, archived: !student.archived })}>
             {student.archived ? <><ArchiveRestore size={15} /> Återställ</> : <><Archive size={15} /> Arkivera</>}

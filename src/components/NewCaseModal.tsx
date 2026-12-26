@@ -19,7 +19,7 @@ export function NewCaseModal({ defaultArea, onClose, onCreate }: { defaultArea?:
   }
 
   return (
-    <Modal eyebrow="NYTT ARBETSÄRENDE" title="Skapa ärende" submitLabel={<><Plus size={16} /> Skapa ärende</>} disabled={!title.trim()} onClose={onClose} onSubmit={submit}>
+    <Modal title="Skapa ärende" submitLabel={<><Plus size={16} /> Skapa ärende</>} disabled={!title.trim()} onClose={onClose} onSubmit={submit}>
       <label>Ärendets rubrik<input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex. Pedagogisk kartläggning" /></label>
       <div className="form-grid">
         <label>Arbetsområde<select value={area} onChange={(e) => setArea(e.target.value)}>{CASE_AREAS.map((a) => <option key={a.name}>{a.name}</option>)}</select></label>

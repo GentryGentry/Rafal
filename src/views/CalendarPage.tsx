@@ -32,7 +32,7 @@ export function CalendarPage({ items, selected, onSelectDay, onOpenItem, onToggl
   return (
     <div className="page">
       <div className="page-heading">
-        <div><div className="eyebrow">PLANERING</div><h1>Kalender</h1><p className="lead">Uppföljningar, insatser, mål och egna påminnelser.</p></div>
+        <div><h1>Kalender</h1><p className="lead">Uppföljningar, insatser, mål och egna påminnelser.</p></div>
         <button className="btn primary" onClick={() => onNewReminder(selected)}><Plus size={16} /> Ny påminnelse</button>
       </div>
       <div className="calendar-layout">
