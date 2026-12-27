@@ -1,6 +1,6 @@
-import { CalendarDays, ClipboardList, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Users } from 'lucide-react'
+import { CalendarDays, CircleHelp, ClipboardList, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { AREAS } from '../areas'
+import { AREAS, HELP } from '../areas'
 import { GlassLayer } from '../glass/GlassLayer'
 import logo from '../logo.svg'
 
@@ -37,10 +37,10 @@ export function Sidebar({ active, open, openCount, onToggle, onNavigate }: { act
       <nav className="main-nav" aria-label="Huvudmeny">
         {MAIN_NAV.map((n) => item(n.label, n.icon, n.label === 'Ärenden' ? <span className="nav-count">{openCount}</span> : null))}
         {open && <div className="workspace-label section-label">Arbetsområden</div>}
-        {AREAS.map((a) => item(a.name, a.icon, a.kind === 'library' ? <span className="nav-soon">Snart</span> : null))}
+        {AREAS.map((a) => item(a.name, a.icon))}
       </nav>
       <div className="sidebar-bottom">
-        <div className="profile">{open && <><div className="avatar">SP</div><div className="profile-info"><b>Mitt arbetsrum</b><span>Personlig vy · lokal lagring</span></div></>}</div>
+        {item(HELP, CircleHelp)}
       </div>
     </aside>
   )

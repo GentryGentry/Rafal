@@ -88,5 +88,17 @@ export function loadWorkspace(storage: Storage | null = browserStorage(), now: D
 
 /** Returnerar false om webbläsaren inte kunde spara. */
 export function saveWorkspace(workspace: Workspace, storage: Storage | null = browserStorage()): boolean {
-  return write(storage, STORAGE_KEY, JSON.stringify({ version: SCHEMA_VERSION, ...workspace }))
+  return write(storage, STORAGE_KEY, serializeWorkspace(workspace))
+}
+
+/** Samma format i webbläsaren och i säkerhetskopian, så att en kopia alltid går att läsa in. */
+export function serializeWorkspace(workspace: Workspace): string {
+  return JSON.stringify({ version: SCHEMA_VERSION, ...workspace })
+}
+
+/** incomplete: något i filen gick inte att läsa och följer inte med. null om det inte är en säkerhetskopia. */
+export function parseBackup(json: string, now: Date = new Date()): { workspace: Workspace; incomplete: boolean } | null {
+  const raw = parse(json)
+  const workspace = sanitizeWorkspace(raw, now)
+  return workspace && { workspace, incomplete: lostData(raw, workspace) }
 }

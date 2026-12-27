@@ -90,7 +90,6 @@ h1{text-wrap:balance}
 .due-badge.overdue{padding:3px 9px 3px 8px;border-radius:var(--r-pill);background:var(--danger-soft);color:var(--danger-ink)}
 .demo-tag{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--text-2);white-space:nowrap}
 .demo-tag span{width:6px;height:6px;border-radius:var(--r-pill);background:var(--warn-dot)}
-.nav-soon{margin-left:auto;font-size:var(--fs-xs);color:var(--text-2)}
 .nav-count{border-radius:var(--r-pill);border-color:var(--line);background:var(--surface);font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
 .nav-item.active .nav-count{border-color:var(--accent-line)}
 
@@ -119,7 +118,6 @@ h1{text-wrap:balance}
 .empty-state b{font-size:14px;color:var(--text);font-weight:var(--fw-semibold)}
 .empty-state p{max-width:320px;line-height:1.5}
 .empty-state .btn{margin-top:8px}
-.coming-soon h2{font-weight:var(--fw-semibold)}
 
 /* Kortets rubrikrad: knappen står i höjd med rubriken */
 .section-heading .text-btn{margin:-4px -4px 0 0}

@@ -37,13 +37,16 @@ npm run preview
 - Skapa, söka, filtrera och sortera ärenden.
 - Ärendepanel med process, anteckningar, nästa steg och stödfrågor.
 - Ändra ärendestatus och prioritet.
-- Arbetsområden för kartläggning, stödinsatser, handledning, elevhälsa, läs/skriv, matematik och skolutveckling.
+- Arbetsområden för kartläggning, stödinsatser, handledning, elevhälsa, läs/skriv och matematik.
 - Elevprofiler med nuläge, styrkor, mål och mättillfällen, och en graf över utvecklingen mot målet.
 - Stödinsatser för elev, grupp eller organisation: planera, logga varje tillfälle, utvärdera och besluta om nästa steg.
 - Översikten påminner om ärenden, insatser, mål och egna påminnelser.
 - Månadskalender med veckonummer som samlar allt som har ett datum. Den är inte kopplad till någon extern kalender.
 - Lokal lagring i webbläsaren med versionerat format och migrering från 1.0 och 1.1. Data som inte går att läsa kopieras till `sph-data-backup` innan den ersätts.
-- Fiktiva exempeldata som kan återställas.
+- Sökning över elever, ärenden och insatser (Ctrl K eller ⌘K).
+- Hjälpsida med säkerhetskopia som kan sparas och läsas in. Filen är inte krypterad.
+- Fiktiva exempeldata som kan återställas eller tas bort.
+- Materialbank, skolutveckling och dokument visas inte förrän de har innehåll.
 
 ## Viktigt om data och säkerhet
 

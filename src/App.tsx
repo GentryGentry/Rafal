@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { CheckCircle2, ChevronRight, CircleHelp, RotateCcw } from 'lucide-react'
+import { CheckCircle2, ChevronRight, CircleHelp, Search } from 'lucide-react'
 import { ConfirmDialog, type Confirmation } from './components/ConfirmDialog'
 import { NewCaseModal, type NewCaseInput } from './components/NewCaseModal'
 import { EvaluationModal, InterventionModal, type InterventionPreset } from './components/InterventionForms'
@@ -8,14 +8,15 @@ import { Sidebar } from './components/Sidebar'
 import { MobileNav } from './components/MobileNav'
 import { ReminderModal } from './components/ReminderModal'
 import { StudentModal } from './components/StudentForms'
-import { INTERVENTION_AREA } from './areas'
+import { SearchDialog } from './components/SearchDialog'
+import { HELP, INTERVENTION_AREA } from './areas'
 import { filterCases, nextCaseId, recordFollowUp, sortCases, type SortKey } from './domain/cases'
 import { GlassLayer } from './glass/GlassLayer'
 import { formatFullDate, toIsoDate } from './domain/dates'
 import { addEvaluation, interventionsForStudent, startIntervention } from './domain/interventions'
 import { collectDated, linkLabel, type DatedItem } from './domain/reminders'
 import { createSeedWorkspace } from './domain/seed'
-import { loadWorkspace, saveWorkspace } from './domain/storage'
+import { loadWorkspace, parseBackup, saveWorkspace } from './domain/storage'
 import { nextAlias, upsert } from './domain/students'
 import { LOCAL_OWNERSHIP, type CaseItem, type FollowUp, type Goal, type Intervention, type IsoDate, type Measurement, type Reminder, type ReminderLink, type Status, type Student, type Workspace } from './domain/types'
 import { clearDrafts } from './useDraft'
@@ -25,6 +26,7 @@ import { CalendarPage } from './views/CalendarPage'
 import { CaseDetail } from './views/CaseDetail'
 import { CasesPage } from './views/CasesPage'
 import { Dashboard } from './views/Dashboard'
+import { HelpPage } from './views/HelpPage'
 import { InterventionDetail } from './views/InterventionDetail'
 import { InterventionsPage } from './views/InterventionsPage'
 import { StudentDetail } from './views/StudentDetail'
@@ -43,7 +45,8 @@ export default function App() {
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<Status | 'Alla'>('Alla')
   const [sort, setSort] = useState<SortKey>('updated')
-  const [showNew, setShowNew] = useState(false)
+  const [newCase, setNewCase] = useState<{ studentId?: string } | null>(null)
+  const [searching, setSearching] = useState(false)
   const [followUpId, setFollowUpId] = useState<string | null>(null)
   const [evaluateId, setEvaluateId] = useState<string | null>(null)
   const [showNewStudent, setShowNewStudent] = useState(false)
@@ -202,20 +205,60 @@ export default function App() {
   function createCase(input: NewCaseInput) {
     const id = nextCaseId(cases)
     const item: CaseItem = {
-      id, ...LOCAL_OWNERSHIP, studentId: null, ...input, status: 'Pågår', owner: 'Jag', updatedAt: new Date().toISOString(), next: 'Planera nästa steg', phase: 0,
+      id, ...LOCAL_OWNERSHIP, ...input, status: 'Pågår', owner: 'Jag', updatedAt: new Date().toISOString(), next: 'Planera nästa steg', phase: 0,
       notes: '', questions: ['Vad är den aktuella frågeställningen?', 'Vad fungerar redan bra?', 'Vilket underlag behöver samlas in?'], questionsDone: [],
     }
-    setCases((prev) => [item, ...prev]); setShowNew(false); openCase(id); notify('Ärendet skapades')
+    setCases((prev) => [item, ...prev]); setNewCase(null); openCase(id); notify('Ärendet skapades')
+  }
+
+  /** Byter ut allt innehåll. Utkast hör till det gamla och tas också bort. */
+  function replaceWorkspace(next: Workspace, message: string) {
+    setWorkspace(next)
+    clearDrafts()
+    navigate('Översikt')
+    notify(message)
   }
 
   function resetDemo() {
     setConfirmation({
-      title: 'Återställ exempeldata?', text: 'Allt innehåll ersätts med exempel. Dina ändringar försvinner.', action: 'Återställ',
-      onConfirm: () => { setWorkspace(createSeedWorkspace()); clearDrafts(); navigate('Översikt'); notify('Exempeldata återställdes') },
+      title: 'Återställ exempeldata?', text: 'Allt innehåll ersätts med exempel. Det går inte att ångra, så spara en säkerhetskopia först om du vill behålla något.', action: 'Återställ',
+      onConfirm: () => replaceWorkspace(createSeedWorkspace(), 'Exempeldata återställdes'),
     })
   }
 
-  const closeModal = useCallback(() => setShowNew(false), [])
+  function clearAll() {
+    setConfirmation({
+      title: 'Ta bort allt innehåll?', text: 'Alla elever, ärenden, insatser och påminnelser tas bort. Det går inte att ångra, så spara en säkerhetskopia först om du vill behålla något.', action: 'Ta bort allt',
+      onConfirm: () => replaceWorkspace({ cases: [], students: [], goals: [], measurements: [], interventions: [], reminders: [] }, 'Allt innehåll togs bort'),
+    })
+  }
+
+  function importBackup(json: string) {
+    const backup = parseBackup(json)
+    if (!backup) { notify('Filen är inte en säkerhetskopia från DASH'); return }
+    const { workspace: next, incomplete } = backup
+    setConfirmation({
+      title: 'Läs in säkerhetskopian?',
+      text: `Den innehåller ${next.students.length} elever, ${next.cases.length} ärenden och ${next.interventions.length} insatser, och ersätter allt som finns i appen nu.${incomplete ? ' En del av filen gick inte att läsa och följer inte med.' : ''}`,
+      action: 'Läs in',
+      onConfirm: () => replaceWorkspace(next, 'Säkerhetskopian lästes in'),
+    })
+  }
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        // Aldrig ovanpå ett formulär som håller på att fyllas i.
+        if (!document.querySelector('[role=dialog]')) setSearching(true)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  const closeModal = useCallback(() => setNewCase(null), [])
+  const closeSearch = useCallback(() => setSearching(false), [])
   const closeConfirmation = useCallback(() => setConfirmation(null), [])
 
   let page: React.ReactNode
@@ -232,22 +275,24 @@ export default function App() {
     page = (
       <StudentDetail key={activeStudent.id} student={activeStudent} goals={goals.filter((g) => g.studentId === activeStudent.id)} measurements={measurements}
         cases={cases.filter((c) => c.studentId === activeStudent.id)} interventions={interventionsForStudent(activeStudent.id, interventions)} students={students}
-        backLabel={backLabel} onBack={back} onSelectCase={openCase} onSelectIntervention={openIntervention} onNewIntervention={() => setNewIntervention({ studentId: activeStudent.id })}
+        backLabel={backLabel} onBack={back} onSelectCase={openCase} onSelectIntervention={openIntervention} onNewIntervention={() => setNewIntervention({ studentId: activeStudent.id })} onNewCase={() => setNewCase({ studentId: activeStudent.id })}
         onSaveStudent={saveStudent} onSaveGoal={saveGoal} onSaveMeasurement={saveMeasurement} onDeleteMeasurement={deleteMeasurement} />
     )
   } else if (nav === 'Översikt') {
-    page = <Dashboard workspace={workspace} onOpen={open} onOpenItem={openItem} onToggleReminder={toggleReminder} onNewReminder={() => setReminderDialog({})} onNew={() => setShowNew(true)}
+    page = <Dashboard workspace={workspace} onOpen={open} onOpenItem={openItem} onToggleReminder={toggleReminder} onNewReminder={() => setReminderDialog({})} onNew={() => setNewCase({})}
       onNewStudent={() => setShowNewStudent(true)} onNavigate={navigate} onShowCases={showCases} onFollowUp={setFollowUpId} onEvaluate={setEvaluateId} onStart={startFromOverview} />
   } else if (nav === 'Kalender') {
     page = <CalendarPage items={collectDated(workspace)} selected={calendarDay} onSelectDay={setCalendarDay} onOpenItem={openItem} onToggleReminder={toggleReminder} onNewReminder={(date) => setReminderDialog({ date })} />
   } else if (nav === 'Elever') {
     page = <StudentsPage students={students} goals={goals} measurements={measurements} onSelect={openStudent} onNew={() => setShowNewStudent(true)} />
   } else if (nav === 'Ärenden') {
-    page = <CasesPage cases={listed} query={query} setQuery={setQuery} status={status} setStatus={setStatus} sort={sort} setSort={setSort} onSelect={openCase} onNew={() => setShowNew(true)} />
+    page = <CasesPage cases={listed} query={query} setQuery={setQuery} status={status} setStatus={setStatus} sort={sort} setSort={setSort} onSelect={openCase} onNew={() => setNewCase({})} />
+  } else if (nav === HELP) {
+    page = <HelpPage workspace={workspace} onImport={importBackup} onReset={resetDemo} onClear={clearAll} onNotify={notify} />
   } else if (nav === INTERVENTION_AREA) {
     page = <InterventionsPage interventions={interventions} students={students} cases={areaCases} onSelect={openIntervention} onSelectCase={openCase} onNew={() => setNewIntervention({})} />
   } else {
-    page = <AreaPage name={nav} cases={areaCases} onSelect={openCase} onNew={() => setShowNew(true)} />
+    page = <AreaPage name={nav} cases={areaCases} onSelect={openCase} onNew={() => setNewCase({})} />
   }
 
   return (
@@ -259,14 +304,15 @@ export default function App() {
           <div className="breadcrumbs"><span>Arbetsrum</span><ChevronRight size={14} aria-hidden="true" /><b>{nav}</b>{current && <><ChevronRight size={14} aria-hidden="true" /><b>{linkName(current)}</b></>}</div>
           <div className="top-actions">
             <div className="demo-tag"><span aria-hidden="true" /> Demo med fiktiva data</div>
-            <button className="icon-btn" aria-label="Återställ exempeldata" title="Återställ exempeldata" onClick={resetDemo}><RotateCcw size={16} /></button>
-            <button className="icon-btn" aria-label="Hjälp" title="Hjälp" onClick={() => notify('Använd endast fiktiva eller avidentifierade uppgifter')}><CircleHelp size={17} /></button>
+            <button className="icon-btn" aria-label="Sök" title="Sök (Ctrl K eller ⌘K)" onClick={() => setSearching(true)}><Search size={17} /></button>
+            <button className="icon-btn" aria-label={HELP} title={HELP} onClick={() => navigate(HELP)}><CircleHelp size={17} /></button>
           </div>
         </header>
         <div className="content">{page}</div>
       </main>
       <MobileNav active={nav} onNavigate={navigate} />
-      {showNew && <NewCaseModal defaultArea={nav} onClose={closeModal} onCreate={createCase} />}
+      {searching && <SearchDialog workspace={workspace} onClose={closeSearch} onOpen={(link) => { setSearching(false); open(link) }} />}
+      {newCase && <NewCaseModal students={students} defaultStudentId={newCase.studentId} defaultArea={nav} onClose={closeModal} onCreate={createCase} />}
       {followUpCase && <FollowUpModal key={followUpCase.id} item={followUpCase} onClose={() => setFollowUpId(null)} onSave={(f) => saveFollowUp(followUpCase, f)} />}
       {evaluated && <EvaluationModal intervention={evaluated} onClose={() => setEvaluateId(null)} onSave={(e, next) => { saveIntervention(addEvaluation(evaluated, e, next), e.decision === 'Avsluta' ? 'Insatsen avslutades' : 'Utvärderingen sparades'); setEvaluateId(null) }} />}
       {showNewStudent && <StudentModal suggestedAlias={nextAlias(students)} onClose={() => setShowNewStudent(false)} onSave={(s) => { saveStudent(s); setShowNewStudent(false); openStudent(s.id) }} />}
