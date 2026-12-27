@@ -21,6 +21,7 @@ type Props = {
   onSelectCase: (id: string) => void
   onSelectIntervention: (id: string) => void
   onNewIntervention: () => void
+  onNewCase: () => void
   onSaveStudent: (s: Student) => void
   onSaveGoal: (g: Goal) => void
   onSaveMeasurement: (m: Measurement) => void
@@ -31,7 +32,7 @@ type Dialog = { kind: 'goal'; goal?: Goal } | { kind: 'measurement'; goal: Goal;
 
 const goalOrder = { Aktivt: 0, Uppnått: 1, Avslutat: 2 }
 
-export function StudentDetail({ student, goals, measurements, cases, interventions, students, backLabel, onBack, onSelectCase, onSelectIntervention, onNewIntervention, onSaveStudent, onSaveGoal, onSaveMeasurement, onDeleteMeasurement }: Props) {
+export function StudentDetail({ student, goals, measurements, cases, interventions, students, backLabel, onBack, onSelectCase, onSelectIntervention, onNewIntervention, onNewCase, onSaveStudent, onSaveGoal, onSaveMeasurement, onDeleteMeasurement }: Props) {
   const [dialog, setDialog] = useState<Dialog>(null)
   const close = () => setDialog(null)
   const ordered = [...goals].sort((a, b) => goalOrder[a.status] - goalOrder[b.status])
@@ -72,7 +73,7 @@ export function StudentDetail({ student, goals, measurements, cases, interventio
           </section>
           <InterventionPanel interventions={interventions} students={students} emptyText="Inga insatser för eleven än." onSelect={onSelectIntervention} onNew={onNewIntervention} />
           <section className="panel">
-            <div className="section-heading"><div><h2>Ärenden</h2><p>Eleven väljs inne på ärendet.</p></div></div>
+            <div className="section-heading"><div><h2>Ärenden</h2></div><button className="text-btn" onClick={onNewCase}><Plus size={14} /> Nytt ärende</button></div>
             {cases.map((c) => (
               <button className="simple-case" key={c.id} onClick={() => onSelectCase(c.id)}>
                 <div><b>{c.title}</b><span>{c.id}</span></div><DueBadge item={c} /><StatusBadge status={c.status} /><ChevronRight size={15} aria-hidden="true" />

@@ -1,30 +1,24 @@
 import type { LucideIcon } from 'lucide-react'
-import {
-  BookMarked, BookOpen, Calculator, FileSearch, FileText,
-  GraduationCap, HeartHandshake, LifeBuoy, MessageCircle,
-} from 'lucide-react'
+import { BookOpen, Calculator, FileSearch, HeartHandshake, LifeBuoy, MessageCircle } from 'lucide-react'
 
 export type Area = {
   name: string
   icon: LucideIcon
   desc: string
-  /** 'cases' = arbetsområde som har ärenden. 'library' = innehållsmodul som ännu inte är byggd. */
-  kind: 'cases' | 'library'
 }
 
 /** Området har en egen sida för insatser, utöver sina ärenden. */
 export const INTERVENTION_AREA = 'Stödinsatser'
 
+/** Bara områden som går att använda. Materialbank, Skolutveckling och Dokument läggs till när de har innehåll. */
 export const AREAS: Area[] = [
-  { name: 'Kartläggning', icon: FileSearch, desc: 'Pedagogiska kartläggningar och utredningar', kind: 'cases' },
-  { name: INTERVENTION_AREA, icon: LifeBuoy, desc: 'Extra anpassningar, särskilt stöd och uppföljning', kind: 'cases' },
-  { name: 'Handledning', icon: MessageCircle, desc: 'Lärarsamtal och kollegial handledning', kind: 'cases' },
-  { name: 'Läs och skriv', icon: BookOpen, desc: 'Avkodning, läsflyt, språk och skrivutveckling', kind: 'cases' },
-  { name: 'Matematik', icon: Calculator, desc: 'Kunskapskartläggning och analys', kind: 'cases' },
-  { name: 'Elevhälsa', icon: HeartHandshake, desc: 'Möten, agendor och uppföljningar', kind: 'cases' },
-  { name: 'Materialbank', icon: BookMarked, desc: 'Pedagogiskt material och visuellt stöd', kind: 'library' },
-  { name: 'Skolutveckling', icon: GraduationCap, desc: 'Lärmiljöer och systematiskt kvalitetsarbete', kind: 'library' },
-  { name: 'Dokument', icon: FileText, desc: 'Dokumentation, mallar och administration', kind: 'library' },
+  { name: 'Kartläggning', icon: FileSearch, desc: 'Pedagogiska kartläggningar och utredningar' },
+  { name: INTERVENTION_AREA, icon: LifeBuoy, desc: 'Extra anpassningar, särskilt stöd och uppföljning' },
+  { name: 'Handledning', icon: MessageCircle, desc: 'Lärarsamtal och kollegial handledning' },
+  { name: 'Läs och skriv', icon: BookOpen, desc: 'Avkodning, läsflyt, språk och skrivutveckling' },
+  { name: 'Matematik', icon: Calculator, desc: 'Kunskapskartläggning och analys' },
+  { name: 'Elevhälsa', icon: HeartHandshake, desc: 'Möten, agendor och uppföljningar' },
 ]
 
-export const CASE_AREAS = AREAS.filter((a) => a.kind === 'cases')
+/** Sidan med hjälp, säkerhetskopia och exempeldata. */
+export const HELP = 'Hjälp och data'

@@ -37,7 +37,7 @@ export function MobileNav({ active, onNavigate }: { active: string; onNavigate: 
         <div className="more-list">
           {AREAS.map((a) => (
             <button className="nav-item" key={a.name} aria-current={current(a.name)} onClick={() => go(a.name)}>
-              <a.icon size={18} aria-hidden="true" /><span>{a.name}</span>{a.kind === 'library' && <span className="nav-soon">Snart</span>}
+              <a.icon size={18} aria-hidden="true" /><span>{a.name}</span>
             </button>
           ))}
         </div>

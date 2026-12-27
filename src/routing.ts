@@ -1,11 +1,11 @@
-import { AREAS } from './areas'
+import { AREAS, HELP } from './areas'
 import type { ReminderLink } from './domain/types'
 
 /** Sidan i menyn, och de poster som är öppnade ovanpå den. */
 export type Route = { nav: string; trail: ReminderLink[] }
 
 export const HOME = 'Översikt'
-const PAGES = [HOME, 'Kalender', 'Elever', 'Ärenden', ...AREAS.map((a) => a.name)]
+const PAGES = [HOME, 'Kalender', 'Elever', 'Ärenden', ...AREAS.map((a) => a.name), HELP]
 const KINDS = { case: 'arende', student: 'elev', intervention: 'insats' } as const
 
 function slug(label: string): string {

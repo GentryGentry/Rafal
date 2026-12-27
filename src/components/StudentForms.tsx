@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
-import { CASE_AREAS } from '../areas'
+import { AREAS } from '../areas'
 import { toIsoDate } from '../domain/dates'
 import { newRecord } from '../domain/records'
 import { containsPersonalNumber, parseDecimal } from '../domain/students'
@@ -31,7 +31,7 @@ export function StudentModal({ suggestedAlias, onClose, onSave }: { suggestedAli
 
 export function GoalModal({ studentId, goal, onClose, onSave }: { studentId: string; goal?: Goal; onClose: () => void; onSave: (g: Goal) => void }) {
   const [description, setDescription] = useState(goal?.description ?? '')
-  const [area, setArea] = useState(goal?.area || CASE_AREAS[0].name)
+  const [area, setArea] = useState(goal?.area || AREAS[0].name)
   const [status, setStatus] = useState<GoalStatus>(goal?.status ?? 'Aktivt')
   const [targetDate, setTargetDate] = useState(goal?.targetDate ?? '')
   const [numeric, setNumeric] = useState(goal ? goal.metric !== null : true)
@@ -43,7 +43,7 @@ export function GoalModal({ studentId, goal, onClose, onSave }: { studentId: str
   const to = parseDecimal(target)
   const personalNumber = [description, unit].some(containsPersonalNumber)
   const metricOk = !numeric || (unit.trim() !== '' && from !== null && to !== null && from !== to)
-  const areas = CASE_AREAS.some((a) => a.name === area) ? CASE_AREAS.map((a) => a.name) : [area, ...CASE_AREAS.map((a) => a.name)]
+  const areas = AREAS.some((a) => a.name === area) ? AREAS.map((a) => a.name) : [area, ...AREAS.map((a) => a.name)]
 
   function save() {
     onSave({
