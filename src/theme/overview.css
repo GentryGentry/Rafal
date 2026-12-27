@@ -1,0 +1,56 @@
+/* Översikten: det som ska göras till vänster, det som är bra att veta till höger */
+.main-area:focus{outline:none}
+.overview-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);gap:14px;align-items:start}
+.overview-main,.overview-side{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.heading-actions{display:flex;gap:8px;flex-shrink:0}
+.summary-links{display:flex;flex-wrap:wrap;gap:4px 16px}
+.summary-links button{padding:2px 0;border:0;background:transparent;color:var(--text-2);text-decoration:underline;text-decoration-color:var(--text-4);text-underline-offset:3px}
+.summary-links button:hover{color:var(--accent-ink);text-decoration-color:currentColor}
+
+.agenda-group+.agenda-group{margin-top:20px}
+.agenda-group h3{display:flex;gap:6px;margin:0 0 6px;font-size:var(--fs-sm);font-weight:var(--fw-semibold);color:var(--text-2)}
+.agenda-group h3 span{font-weight:var(--fw-regular);color:var(--text-3);font-variant-numeric:tabular-nums}
+.agenda-more{margin:10px 0 0 -4px}
+.overview-main .reminder-row{gap:12px}
+.overview-main .todo-item{align-items:center;min-width:0}
+.overview-main .todo-item .todo-dot{margin-top:0}
+.overview-main .todo-item p{margin-bottom:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.overview-main .todo-item b,.overview-main .todo-item p{overflow-wrap:anywhere}
+.overview-main .due-badge{flex-shrink:0}
+.risk-text{flex:1;min-width:0}
+/* Samma bredd på knapparna, så att datumen står i en rak kolumn */
+.row-action{min-width:88px;padding:5px 12px;flex-shrink:0}
+
+.overview-side .simple-case b{overflow-wrap:anywhere}
+.goal-check .stale{color:var(--warn-ink)}
+.goal-check span{font-variant-numeric:tabular-nums}
+.first-steps .simple-case{padding:14px 10px}
+.first-steps .simple-case>svg:first-child{color:var(--text-2)}
+
+/* Notis med Ångra */
+.toast button{margin:-6px -8px -6px 4px;padding:6px 10px;border:0;border-radius:var(--r-pill);background:transparent;color:var(--accent);font-weight:var(--fw-semibold)}
+.toast button:hover{background:var(--glass-rim)}
+.toast button:focus-visible{outline-color:var(--accent)}
+
+/* Dialogen var på väg att stängas med ifylld text */
+.modal-discard{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px}
+.modal-discard p{flex:1 1 150px;margin:0;font-size:var(--fs-md);color:var(--text)}
+.modal:focus{outline:none}
+.btn.danger-text{color:var(--danger-ink)}
+
+@media(max-width:1050px){.overview-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+  /* Datumet hamnar under texten, så att rubriken får plats bredvid knappen */
+  .overview-main .todo-item{flex-wrap:wrap;gap:4px 10px}
+  .overview-main .todo-item>div:nth-child(2){flex:1 0 calc(100% - 17px)}
+  .overview-main .due-badge{margin-left:17px}
+  .overview-main .due-badge.overdue{margin-left:14px}
+  .row-action,  .reminder-row .icon-btn{width:44px;height:44px}
+  .heading-actions{width:100%}
+  .heading-actions .btn{flex:1;min-height:44px}
+  .summary-links button{padding:8px 0}
+  .overview-side .recent-case{flex-wrap:nowrap}
+  .overview-side .recent-case>div,.first-steps .simple-case>div,.goal-check>div{flex:1 1 0}
+  .goal-check,.first-steps .simple-case{flex-wrap:nowrap}
+  .toast button{min-height:44px;margin-block:-12px}
+}

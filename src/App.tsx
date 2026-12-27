@@ -2,21 +2,24 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CheckCircle2, ChevronRight, CircleHelp, RotateCcw } from 'lucide-react'
 import { ConfirmDialog, type Confirmation } from './components/ConfirmDialog'
 import { NewCaseModal, type NewCaseInput } from './components/NewCaseModal'
-import { InterventionModal, type InterventionPreset } from './components/InterventionForms'
+import { EvaluationModal, InterventionModal, type InterventionPreset } from './components/InterventionForms'
+import { FollowUpModal } from './components/FollowUpModal'
 import { Sidebar } from './components/Sidebar'
 import { MobileNav } from './components/MobileNav'
 import { ReminderModal } from './components/ReminderModal'
 import { StudentModal } from './components/StudentForms'
 import { INTERVENTION_AREA } from './areas'
-import { filterCases, nextCaseId, sortCases, type SortKey } from './domain/cases'
+import { filterCases, nextCaseId, recordFollowUp, sortCases, type SortKey } from './domain/cases'
 import { GlassLayer } from './glass/GlassLayer'
 import { formatFullDate, toIsoDate } from './domain/dates'
-import { interventionsForStudent } from './domain/interventions'
+import { addEvaluation, interventionsForStudent, startIntervention } from './domain/interventions'
 import { collectDated, linkLabel, type DatedItem } from './domain/reminders'
 import { createSeedWorkspace } from './domain/seed'
 import { loadWorkspace, saveWorkspace } from './domain/storage'
 import { nextAlias, upsert } from './domain/students'
-import { LOCAL_OWNERSHIP, type CaseItem, type Goal, type Intervention, type IsoDate, type Measurement, type Reminder, type ReminderLink, type Status, type Student, type Workspace } from './domain/types'
+import { LOCAL_OWNERSHIP, type CaseItem, type FollowUp, type Goal, type Intervention, type IsoDate, type Measurement, type Reminder, type ReminderLink, type Status, type Student, type Workspace } from './domain/types'
+import { clearDrafts } from './useDraft'
+import { useRoute } from './useRoute'
 import { AreaPage } from './views/AreaPage'
 import { CalendarPage } from './views/CalendarPage'
 import { CaseDetail } from './views/CaseDetail'
@@ -35,24 +38,28 @@ function touched<T extends { updatedAt: string }>(record: T): T {
 export default function App() {
   const [workspace, setWorkspace] = useState<Workspace>(() => loadWorkspace())
   const { cases, students, goals, measurements, interventions, reminders } = workspace
-  const [nav, setNav] = useState('Översikt')
-  /** Öppnade poster ovanpå sidan i menyn, senast öppnad sist. Tillbaka stänger den sista. */
-  const [trail, setTrail] = useState<ReminderLink[]>([])
+  const { route, go, back } = useRoute()
+  const { nav } = route
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<Status | 'Alla'>('Alla')
   const [sort, setSort] = useState<SortKey>('updated')
   const [showNew, setShowNew] = useState(false)
+  const [followUpId, setFollowUpId] = useState<string | null>(null)
+  const [evaluateId, setEvaluateId] = useState<string | null>(null)
   const [showNewStudent, setShowNewStudent] = useState(false)
   const [newIntervention, setNewIntervention] = useState<InterventionPreset | null>(null)
   const [reminderDialog, setReminderDialog] = useState<{ reminder?: Reminder; date?: IsoDate } | null>(null)
   const [calendarDay, setCalendarDay] = useState(() => toIsoDate(new Date()))
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const [sidebar, setSidebar] = useState(true)
-  const [toast, setToast] = useState('')
+  const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null)
   const toastTimer = useRef<number | undefined>(undefined)
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), [])
 
+  const exists = ({ kind, id }: ReminderLink) => ({ case: cases, student: students, intervention: interventions })[kind].some((x) => x.id === id)
+  /** Öppnade poster ovanpå sidan i menyn, senast öppnad sist. Borttagna poster kan ligga kvar i historiken. */
+  const trail = route.trail.filter(exists)
   const current = trail.at(-1)
   const previous = trail.at(-2)
   const activeCase = current?.kind === 'case' ? cases.find((c) => c.id === current.id) : undefined
@@ -64,10 +71,11 @@ export default function App() {
   const listed = useMemo(() => sortCases(filterCases(cases, { query, status }), sort), [cases, query, status, sort])
   const areaCases = useMemo(() => sortCases(filterCases(cases, { query: '', status: 'Alla', area: nav }), 'followUp'), [cases, nav])
 
-  const notify = useCallback((message: string) => {
+  /** Med undo får man längre tid på sig, eftersom notisen då går att trycka på. */
+  const notify = useCallback((text: string, undo?: () => void) => {
     window.clearTimeout(toastTimer.current)
-    setToast(message)
-    toastTimer.current = window.setTimeout(() => setToast(''), 2600)
+    setToast({ text, undo })
+    toastTimer.current = window.setTimeout(() => setToast(null), undo ? 8000 : 2600)
   }, [])
 
   useEffect(() => {
@@ -78,16 +86,16 @@ export default function App() {
     setWorkspace((prev) => ({ ...prev, cases: change(prev.cases) }))
   }
 
-  function navigate(label: string) { setNav(label); setTrail([]) }
+  useEffect(() => { document.title = nav === 'Översikt' ? 'DASH' : `${nav} · DASH` }, [nav])
 
-  function back() { setTrail((prev) => prev.slice(0, -1)) }
+  function navigate(label: string) { go({ nav: label, trail: [] }) }
+
+  function showCases(filter: Status | 'Alla') { setQuery(''); setStatus(filter); navigate('Ärenden') }
 
   /** Öppnar en post. Är den redan öppen längre ned går vi tillbaka dit, så att man inte kan gå runt i cirkel. */
   function open(link: ReminderLink) {
-    setTrail((prev) => {
-      const at = prev.findIndex((l) => l.kind === link.kind && l.id === link.id)
-      return at === -1 ? [...prev, link] : prev.slice(0, at + 1)
-    })
+    const at = trail.findIndex((l) => l.kind === link.kind && l.id === link.id)
+    go({ nav, trail: at === -1 ? [...trail, link] : trail.slice(0, at + 1) })
   }
   const openCase = (id: string) => open({ kind: 'case', id })
   const openStudent = (id: string) => open({ kind: 'student', id })
@@ -95,6 +103,24 @@ export default function App() {
 
   function updateCase(id: string, patch: Partial<CaseItem>) {
     setCases((prev) => prev.map((c) => (c.id === id ? { ...c, ...patch, updatedAt: new Date().toISOString() } : c)))
+  }
+
+  const followUpCase = cases.find((c) => c.id === followUpId)
+  const evaluated = interventions.find((i) => i.id === evaluateId)
+
+  function saveFollowUp(before: CaseItem, input: FollowUp) {
+    const put = (item: CaseItem) => setCases((prev) => prev.map((c) => (c.id === item.id ? item : c)))
+    put(recordFollowUp(before, input))
+    setFollowUpId(null)
+    notify(input.outcome ? 'Uppföljningen sparades i anteckningarna' : before.followUpDate ? 'Uppföljningen flyttades' : 'Uppföljningen planerades', () => put(before))
+  }
+
+  function startFromOverview(id: string) {
+    const before = interventions.find((i) => i.id === id)
+    if (!before) return
+    const put = (item: Intervention) => setWorkspace((prev) => ({ ...prev, interventions: upsert(prev.interventions, item) }))
+    put(touched(startIntervention(before, toIsoDate(new Date()))))
+    notify('Insatsen startade', () => put(before))
   }
 
   function saveStudent(student: Student) {
@@ -136,7 +162,7 @@ export default function App() {
           interventions: prev.interventions.filter((i) => i.id !== id),
           reminders: prev.reminders.map((r) => (r.link?.kind === 'intervention' && r.link.id === id ? { ...r, link: null } : r)),
         }))
-        setTrail((prev) => prev.filter((l) => l.kind !== 'intervention' || l.id !== id))
+        back()
         notify('Insatsen togs bort')
       },
     })
@@ -157,8 +183,9 @@ export default function App() {
 
   function toggleReminder(id: string) {
     const done = !reminders.find((r) => r.id === id)?.done
-    setWorkspace((prev) => ({ ...prev, reminders: prev.reminders.map((r) => (r.id === id ? touched({ ...r, done }) : r)) }))
-    notify(done ? 'Påminnelsen är klar' : 'Påminnelsen är aktiv igen')
+    const set = (value: boolean) => setWorkspace((prev) => ({ ...prev, reminders: prev.reminders.map((r) => (r.id === id ? touched({ ...r, done: value }) : r)) }))
+    set(done)
+    notify(done ? 'Påminnelsen är klar' : 'Påminnelsen är aktiv igen', () => set(!done))
   }
 
   function deleteReminder({ id, title }: Reminder) {
@@ -176,7 +203,7 @@ export default function App() {
     const id = nextCaseId(cases)
     const item: CaseItem = {
       id, ...LOCAL_OWNERSHIP, studentId: null, ...input, status: 'Pågår', owner: 'Jag', updatedAt: new Date().toISOString(), next: 'Planera nästa steg', phase: 0,
-      notes: '', questions: ['Vad är den aktuella frågeställningen?', 'Vad fungerar redan bra?', 'Vilket underlag behöver samlas in?'],
+      notes: '', questions: ['Vad är den aktuella frågeställningen?', 'Vad fungerar redan bra?', 'Vilket underlag behöver samlas in?'], questionsDone: [],
     }
     setCases((prev) => [item, ...prev]); setShowNew(false); openCase(id); notify('Ärendet skapades')
   }
@@ -184,7 +211,7 @@ export default function App() {
   function resetDemo() {
     setConfirmation({
       title: 'Återställ exempeldata?', text: 'Allt innehåll ersätts med exempel. Dina ändringar försvinner.', action: 'Återställ',
-      onConfirm: () => { setWorkspace(createSeedWorkspace()); setTrail([]); notify('Exempeldata återställdes') },
+      onConfirm: () => { setWorkspace(createSeedWorkspace()); clearDrafts(); navigate('Översikt'); notify('Exempeldata återställdes') },
     })
   }
 
@@ -209,7 +236,8 @@ export default function App() {
         onSaveStudent={saveStudent} onSaveGoal={saveGoal} onSaveMeasurement={saveMeasurement} onDeleteMeasurement={deleteMeasurement} />
     )
   } else if (nav === 'Översikt') {
-    page = <Dashboard workspace={workspace} onOpen={open} onOpenItem={openItem} onToggleReminder={toggleReminder} onNewReminder={() => setReminderDialog({})} onNew={() => setShowNew(true)} onNavigate={navigate} />
+    page = <Dashboard workspace={workspace} onOpen={open} onOpenItem={openItem} onToggleReminder={toggleReminder} onNewReminder={() => setReminderDialog({})} onNew={() => setShowNew(true)}
+      onNewStudent={() => setShowNewStudent(true)} onNavigate={navigate} onShowCases={showCases} onFollowUp={setFollowUpId} onEvaluate={setEvaluateId} onStart={startFromOverview} />
   } else if (nav === 'Kalender') {
     page = <CalendarPage items={collectDated(workspace)} selected={calendarDay} onSelectDay={setCalendarDay} onOpenItem={openItem} onToggleReminder={toggleReminder} onNewReminder={(date) => setReminderDialog({ date })} />
   } else if (nav === 'Elever') {
@@ -225,7 +253,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <Sidebar active={nav} open={sidebar} openCount={openCount} onToggle={() => setSidebar(!sidebar)} onNavigate={navigate} />
-      <main className="main-area">
+      <main className="main-area" tabIndex={-1}>
         <header className="topbar glass">
           <GlassLayer />
           <div className="breadcrumbs"><span>Arbetsrum</span><ChevronRight size={14} aria-hidden="true" /><b>{nav}</b>{current && <><ChevronRight size={14} aria-hidden="true" /><b>{linkName(current)}</b></>}</div>
@@ -239,11 +267,13 @@ export default function App() {
       </main>
       <MobileNav active={nav} onNavigate={navigate} />
       {showNew && <NewCaseModal defaultArea={nav} onClose={closeModal} onCreate={createCase} />}
+      {followUpCase && <FollowUpModal key={followUpCase.id} item={followUpCase} onClose={() => setFollowUpId(null)} onSave={(f) => saveFollowUp(followUpCase, f)} />}
+      {evaluated && <EvaluationModal intervention={evaluated} onClose={() => setEvaluateId(null)} onSave={(e, next) => { saveIntervention(addEvaluation(evaluated, e, next), e.decision === 'Avsluta' ? 'Insatsen avslutades' : 'Utvärderingen sparades'); setEvaluateId(null) }} />}
       {showNewStudent && <StudentModal suggestedAlias={nextAlias(students)} onClose={() => setShowNewStudent(false)} onSave={(s) => { saveStudent(s); setShowNewStudent(false); openStudent(s.id) }} />}
       {newIntervention && <InterventionModal preset={newIntervention} students={students} goals={goals} cases={cases} onClose={() => setNewIntervention(null)} onSave={(i) => { saveIntervention(i, 'Insatsen planerades'); setNewIntervention(null); openIntervention(i.id) }} />}
       {reminderDialog && <ReminderModal {...reminderDialog} workspace={workspace} onClose={() => setReminderDialog(null)} onSave={saveReminder} onDelete={deleteReminder} onOpenLink={(link) => { setReminderDialog(null); open(link) }} />}
       {confirmation && <ConfirmDialog {...confirmation} onClose={closeConfirmation} />}
-      {toast && <div className="toast glass" role="status"><GlassLayer /><CheckCircle2 size={16} aria-hidden="true" />{toast}</div>}
+      {toast && <div className="toast glass" role="status"><GlassLayer /><CheckCircle2 size={16} aria-hidden="true" />{toast.text}{toast.undo && <button onClick={() => { toast.undo?.(); setToast(null) }}>Ångra</button>}</div>}
     </div>
   )
 }

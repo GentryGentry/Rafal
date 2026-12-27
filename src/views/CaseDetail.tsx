@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { ArrowLeft, Check, Copy, Plus, ShieldCheck, Sparkles } from 'lucide-react'
 import { InterventionPanel } from '../components/InterventionList'
-import { DueBadge, StatusBadge } from '../components/ui'
+import { DueBadge, PersonalNumberError, StatusBadge } from '../components/ui'
+import { appendNote } from '../domain/cases'
 import { formatRelative } from '../domain/dates'
+import { containsPersonalNumber } from '../domain/students'
 import { PRIORITIES, STAGES, STATUSES, type CaseItem, type Intervention, type Priority, type Status, type Student } from '../domain/types'
+import { useDraft } from '../useDraft'
 
 const TABS = ['Översikt', 'Anteckningar', 'Reflektionsstöd'] as const
 
@@ -25,21 +28,21 @@ type Props = {
 
 export function CaseDetail({ item, students, interventions, backLabel, onBack, onSelectIntervention, onNewIntervention, onUpdate, onNotify }: Props) {
   const [tab, setTab] = useState<(typeof TABS)[number]>('Översikt')
-  const [questionDone, setQuestionDone] = useState<number[]>([])
-  const [note, setNote] = useState('')
+  const [note, setNote] = useDraft(`note:${item.id}`)
   const [nextDraft, setNextDraft] = useState(item.next)
+  const badNote = containsPersonalNumber(note)
+  const badNext = containsPersonalNumber(nextDraft)
 
   function addNote() {
     const text = note.trim()
-    if (!text) return
-    const stamp = new Date().toLocaleDateString('sv-SE', { day: 'numeric', month: 'short', year: 'numeric' })
-    onUpdate({ notes: (item.notes ? item.notes + '\n\n' : '') + `${stamp}\n${text}` })
+    if (!text || badNote) return
+    onUpdate({ notes: appendNote(item.notes, text) })
     setNote('')
     onNotify('Anteckningen sparades')
   }
 
   function saveNext() {
-    if (nextDraft.trim() === item.next) return
+    if (badNext || nextDraft.trim() === item.next) return
     onUpdate({ next: nextDraft.trim() })
     onNotify('Nästa steg uppdaterades')
   }
@@ -81,6 +84,7 @@ export function CaseDetail({ item, students, interventions, backLabel, onBack, o
           <section className="panel">
             <div className="section-heading"><div><h2>Nästa steg</h2><p>Det viktigaste att göra härnäst.</p></div></div>
             <textarea className="next-action" aria-label="Nästa steg" value={nextDraft} onChange={(e) => setNextDraft(e.target.value)} onBlur={saveNext} rows={2} placeholder="Vad ska göras härnäst, och av vem?" />
+            {badNext && <PersonalNumberError hint="Fältet sparas inte förrän det är borta." />}
             <label className="field-label">Planerad uppföljning / utvärdering
               <input type="date" value={item.followUpDate ?? ''} onChange={(e) => onUpdate({ followUpDate: e.target.value || null })} />
             </label>
@@ -103,7 +107,8 @@ export function CaseDetail({ item, students, interventions, backLabel, onBack, o
           <p className="panel-desc">Håll anteckningarna korta, relevanta och avidentifierade. Skilj på observation, tolkning och hypotes.</p>
           <div className="notes-content">{item.notes || 'Inga anteckningar ännu.'}</div>
           <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Skriv en ny fiktiv eller avidentifierad arbetsanteckning..." aria-label="Ny anteckning" />
-          <button className="btn primary" onClick={addNote} disabled={!note.trim()}><Plus size={15} /> Lägg till anteckning</button>
+          {badNote && <PersonalNumberError hint="Ta bort det innan du lägger till anteckningen." />}
+          <button className="btn primary" onClick={addNote} disabled={!note.trim() || badNote}><Plus size={15} /> Lägg till anteckning</button>
         </section>
       )}
 
@@ -111,9 +116,9 @@ export function CaseDetail({ item, students, interventions, backLabel, onBack, o
         <section className="panel ai-panel">
           <div className="ai-header"><div className="ai-symbol"><Sparkles size={18} aria-hidden="true" /></div><div><h2>Pedagogiskt reflektionsstöd</h2><p>Frågor att använda som stöd i din professionella analys.</p></div><span className="local-label">Ingen AI-koppling</span></div>
           <h3>Frågor att överväga</h3>
-          {item.questions.map((q, i) => (
+          {item.questions.map((q) => (
             <label className="question-row" key={q}>
-              <input type="checkbox" checked={questionDone.includes(i)} onChange={(e) => setQuestionDone((old) => (e.target.checked ? [...old, i] : old.filter((x) => x !== i)))} />
+              <input type="checkbox" checked={item.questionsDone.includes(q)} onChange={(e) => onUpdate({ questionsDone: e.target.checked ? [...item.questionsDone, q] : item.questionsDone.filter((x) => x !== q) })} />
               <span>{q}</span>
             </label>
           ))}

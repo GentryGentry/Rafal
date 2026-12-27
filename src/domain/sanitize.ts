@@ -51,6 +51,7 @@ export function sanitizeCase(raw: unknown, now: Date = new Date()): CaseItem | n
     phase: isNumber(raw.phase) ? Math.min(Math.max(Math.round(raw.phase), 0), STAGES.length - 1) : 0,
     notes: text(raw.notes),
     questions: strings(raw.questions),
+    questionsDone: strings(raw.questionsDone),
   }
 }
 

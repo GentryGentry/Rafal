@@ -3,9 +3,9 @@ import { Archive, ArchiveRestore, ArrowLeft, ChevronRight, Pencil, Plus, ShieldC
 import { ProgressChart } from '../components/ProgressChart'
 import { GoalModal, MeasurementModal } from '../components/StudentForms'
 import { InterventionPanel } from '../components/InterventionList'
-import { DueBadge, Empty, StatusBadge } from '../components/ui'
+import { DueBadge, Empty, PersonalNumberError, StatusBadge } from '../components/ui'
 import { formatFullDate } from '../domain/dates'
-import { describeProgress, formatNumber, measurementsFor, MIN_POINTS_FOR_TREND, numericPoints } from '../domain/students'
+import { containsPersonalNumber, describeProgress, formatNumber, measurementsFor, MIN_POINTS_FOR_TREND, numericPoints } from '../domain/students'
 import type { CaseItem, Goal, Intervention, Measurement, Student } from '../domain/types'
 
 type Props = {
@@ -93,13 +93,15 @@ export function StudentDetail({ student, goals, measurements, cases, interventio
 /** Sparar när fältet lämnas, som "Nästa steg" på ärendet. */
 function DraftField({ label, value, placeholder, multiline = false, onSave }: { label: string; value: string; placeholder: string; multiline?: boolean; onSave: (v: string) => void }) {
   const [draft, setDraft] = useState(value)
+  const personalNumber = containsPersonalNumber(draft)
   const props = {
     value: draft,
+    'aria-invalid': personalNumber,
     placeholder,
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setDraft(e.target.value),
-    onBlur: () => { if (draft.trim() !== value) onSave(draft.trim()) },
+    onBlur: () => { if (!personalNumber && draft.trim() !== value) onSave(draft.trim()) },
   }
-  return <label className="field-label">{label}{multiline ? <textarea rows={4} {...props} /> : <input {...props} />}</label>
+  return <label className="field-label">{label}{multiline ? <textarea rows={4} {...props} /> : <input {...props} />}{personalNumber && <PersonalNumberError hint="Fältet sparas inte förrän det är borta." />}</label>
 }
 
 type GoalCardProps = { goal: Goal; measurements: Measurement[]; onEdit: () => void; onAdd: () => void; onEditMeasurement: (m: Measurement) => void; onDeleteMeasurement: (m: Measurement) => void }

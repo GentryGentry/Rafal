@@ -20,6 +20,16 @@ Appen är ett arbetsverktyg som används hela dagen. Därför är **Linear stomm
 7. **Ikoner ska skilja saker åt.** Samma ikon på varje rad i en lista säger inget och tas bort.
 8. **Ton:** vänlig men saklig. Klarnas skämtsamma ton passar inte i elevhälsoärenden.
 
+## Översikten
+
+Översikten svarar på **vad som behöver göras**, inte på vad som finns.
+
+1. **Att göra nu** har den breda ytan och kommer först på mobil. Högst åtta rader visas, resten fälls ut.
+2. **Det mesta går att göra klart på raden** (Följ upp, Utvärdera, Starta, bocka av). Mål stäms av på elevens sida.
+3. **Ett ärendes försening försvinner inte utan spår här.** Både uppföljning och flyttat datum hamnar i ärendets anteckningar.
+4. **Riskerar att glömmas** fångar det som inget datum bevakar. Gränserna står i `src/domain/overview.ts`.
+5. **Elevernas mål sorteras efter tid sedan mätning**, aldrig efter hur det går. Elever rangordnas inte.
+
 ## Liquid Glass
 
 Glas är ett eget lager för **navigation, dialoger och notiser** som svävar ovanpå innehållet. Det följer Apples egen regel: "Don't use Liquid Glass in the content layer" ([HIG, Materials](https://developer.apple.com/design/human-interface-guidelines/materials)).
@@ -54,9 +64,10 @@ Appen heter **DASH**. Loggan är fyra rutor, som på en dashboard, som formar et
 - `src/theme/tokens.css` – alla designtokens (färg, typografi, radier, djup, rörelse)
 - `src/styles.css` – layout, använder bara tokens
 - `src/theme/theme.css` – de medvetna formbesluten (pills, täthet, tomma lägen)
+- `src/theme/overview.css` – översikten
 - `src/theme/glass.css` – glasmaterialet och var det används
 - `src/glass/` – ljusbrytningen (linskarta och SVG-filter)
 
-Skärmbilder på nuvarande design ligger i `stramare/`. Skärmbilder på glaset ligger i `glas/`. Skärmbilder före och efter ligger i `fore/` och `efter/`.
+Skärmbilder på översikten ligger i `oversikt/`, och på övriga sidor i `stramare/`. Skärmbilder på glaset ligger i `glas/`. Skärmbilder före och efter ligger i `fore/` och `efter/`.
 
 Formulär på mobil och låga skärmar har tätare glas (`--glass-tint-solid`), eftersom oskärpan kan utebli när en lång dialog rullar.

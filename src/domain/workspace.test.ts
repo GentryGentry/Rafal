@@ -40,7 +40,7 @@ describe('arbetsytan', () => {
   it('tar med alla fält från version 2 och lägger till ägare', () => {
     const storage = memoryStorage({ [STORAGE_KEY]: JSON.stringify({ version: 2, cases: [v2Case] }) })
     const w = loadWorkspace(storage, NOW)
-    expect(w.cases).toEqual([{ ...v2Case, studentId: null, orgId: 'local-org', ownerId: 'local-user' }])
+    expect(w.cases).toEqual([{ ...v2Case, questionsDone: [], studentId: null, orgId: 'local-org', ownerId: 'local-user' }])
     expect(w.students).toEqual([])
     expect(storage.getItem(BACKUP_KEY)).toBeNull()
   })

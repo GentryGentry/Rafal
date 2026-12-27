@@ -29,7 +29,10 @@ npm run preview
 
 ## Funktioner
 
-- Dashboard med ärendeöversikt och påminnelser: det som är försenat eller infaller inom 14 dagar.
+- Översikt med det som är försenat eller infaller inom 14 dagar. Ärenden och insatser går att följa upp direkt på raden.
+- Pågående ärenden utan datum, eller som legat orörda i 30 dagar, lyfts under Riskerar att glömmas.
+- Varje sida och ärende har en egen adress, så bakåtknappen och omladdning fungerar.
+- Fritextfält stoppar personnummer. Namn går inte att känna igen automatiskt.
 - Varje ärende har ett planerat uppföljnings-/utvärderingsdatum.
 - Skapa, söka, filtrera och sortera ärenden.
 - Ärendepanel med process, anteckningar, nästa steg och stödfrågor.
@@ -53,7 +56,8 @@ Innan verklig verksamhetsanvändning krävs bland annat beslut från huvudman/IT
 - `src/domain/` – datamodell, datumlogik, påminnelser, lagring och tester (ingen React här, så logiken kan flyttas till en backend)
 - `src/views/` – sidor: översikt, kalender, elever, elevprofil, stödinsatser, insatsdetalj, ärenden, ärendedetalj, arbetsområde
 - `src/components/` – återanvändbara delar: meny, modal, märken
-- `src/App.tsx` – navigering och state
+- `src/App.tsx` – state och vilken sida som visas
+- `src/routing.ts`, `src/useRoute.ts` – adresser, bakåtknapp och rullningsläge
 - `src/styles.css` – visuell design (typsnitt ligger lokalt via @fontsource, inga anrop till Google Fonts)
 
 ## Vidareutveckling
