@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { monthWeeks, shiftMonth, weekNumber } from './calendar'
-import { collectDated, collectReminders } from './reminders'
+import { collectTodo } from './overview'
+import { collectDated } from './reminders'
 import { createSeedWorkspace } from './seed'
 
 const NOW = new Date(2026, 11, 7, 22, 30)
@@ -27,18 +28,12 @@ describe('kalendern', () => {
   })
 })
 
-describe('det som har datum', () => {
-  it('tar med det som ligger långt fram, vilket påminnelserna inte gör', () => {
-    const w = createSeedWorkspace(NOW)
-    const later = collectDated(w, NOW).filter((i) => i.state === 'planned').map((i) => i.key)
-    expect(later).toEqual(['intervention:demo-insats-3', 'case:SP-020', 'goal:demo-mal-1', 'goal:demo-mal-2'])
-    expect(collectReminders(w, NOW).some((i) => later.includes(i.key))).toBe(false)
-  })
-  it('behåller avbockade påminnelser i kalendern men påminner inte om dem', () => {
+describe('avbockade påminnelser', () => {
+  it('finns kvar i kalendern men inte i det som ska göras', () => {
     const w = createSeedWorkspace(NOW)
     w.reminders = w.reminders.map((r) => ({ ...r, done: true }))
     const key = 'reminder:demo-paminnelse-1'
     expect(collectDated(w, NOW).find((i) => i.key === key)).toMatchObject({ done: true, context: 'Egen påminnelse · Elev A' })
-    expect(collectReminders(w, NOW).some((i) => i.key === key)).toBe(false)
+    expect(collectTodo(w, NOW).some((i) => i.key === key)).toBe(false)
   })
 })

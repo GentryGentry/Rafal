@@ -1,61 +1,45 @@
 import { daysUntil } from './dates'
-import { scopeLabel } from './interventions'
-import { collectReminders, type DatedItem } from './reminders'
-import { measurementsFor, numericPoints } from './students'
-import type { Goal, Measurement, ReminderLink, Student, Workspace } from './types'
+import { nextDate, scopeLabel, scopeStudentIds } from './interventions'
+import { collectDated, type DatedItem } from './reminders'
+import type { ReminderLink, Student, Workspace } from './types'
 
-/** Så länge får ett ärende ligga orört innan översikten lyfter det. */
-export const IDLE_CASE_DAYS = 30
-/** Fyra veckor utan mätning: då vet man inte längre om målet är på väg att nås. */
-export const STALE_GOAL_DAYS = 28
+export type Agenda = { overdue: DatedItem[]; today: DatedItem[]; week: DatedItem[]; later: DatedItem[] }
 
-export type Agenda = { overdue: DatedItem[]; week: DatedItem[]; later: DatedItem[] }
-
-/** Delar upp det som behöver göras: försenat, de närmaste sju dagarna och resten av påminnelsetiden. */
-export function groupAgenda(items: DatedItem[], now: Date = new Date()): Agenda {
-  return {
-    overdue: items.filter((i) => i.state === 'overdue'),
-    week: items.filter((i) => i.state !== 'overdue' && daysUntil(i.dueDate, now) <= 7),
-    later: items.filter((i) => i.state !== 'overdue' && daysUntil(i.dueDate, now) > 7),
-  }
+/** Allt som återstår att göra, i den ordning det ska göras. */
+export function collectTodo(w: Workspace, now: Date = new Date()): DatedItem[] {
+  return collectDated(w, now).filter((i) => !i.done)
 }
 
-export type AtRisk = { link: ReminderLink; title: string; context: string; reason: string }
+export function groupAgenda(items: DatedItem[], now: Date = new Date()): Agenda {
+  const between = (from: number, to: number) => items.filter((i) => { const d = daysUntil(i.dueDate, now); return d >= from && d <= to })
+  return { overdue: between(-Infinity, -1), today: between(0, 0), week: between(1, 7), later: between(8, Infinity) }
+}
 
-/** Pågående arbete som inget datum bevakar, eller som har legat orört länge. Det som redan syns i "Att göra nu" är inte med. */
-export function collectAtRisk(w: Workspace, now: Date = new Date()): AtRisk[] {
-  const listed = new Set(collectReminders(w, now).map((i) => i.key))
-  const archived = new Set(w.students.filter((s) => s.archived).map((s) => s.id))
-  const idleDays = (updatedAt: string) => -daysUntil(updatedAt, now)
+export type Undated = { link: ReminderLink; title: string; context: string }
 
+/** Pågående arbete utan datum. Det syns inte i datumlistan och skulle annars glömmas. */
+export function collectUndated(w: Workspace): Undated[] {
+  const student = (id: string | null) => w.students.find((s) => s.id === id)
   const cases = w.cases
-    .filter((c) => c.status !== 'Avslutat' && !listed.has(`case:${c.id}`))
-    .filter((c) => !c.followUpDate || idleDays(c.updatedAt) >= IDLE_CASE_DAYS)
-    .sort((a, b) => a.updatedAt.localeCompare(b.updatedAt))
-    .map((c): AtRisk => {
-      const idle = idleDays(c.updatedAt)
-      const reasons = [!c.followUpDate && 'Ingen uppföljning planerad', idle >= IDLE_CASE_DAYS && `Inte ändrat på ${idle} dagar`]
-      return { link: { kind: 'case', id: c.id }, title: c.title, context: c.id, reason: reasons.filter(Boolean).join(' · ') }
-    })
+    .filter((c) => c.status !== 'Avslutat' && !c.followUpDate)
+    .map((c): Undated => ({ link: { kind: 'case', id: c.id }, title: c.title, context: [student(c.studentId)?.alias, c.id].filter(Boolean).join(' · ') }))
   const interventions = w.interventions
-    .filter((i) => i.status === 'Pågår' && !i.followUpDate && !(i.scope.level === 'Individ' && archived.has(i.scope.studentId)))
-    .map((i): AtRisk => ({ link: { kind: 'intervention', id: i.id }, title: i.title, context: `Insats · ${scopeLabel(i.scope, w.students)}`, reason: 'Ingen utvärdering planerad' }))
+    .filter((i) => i.status !== 'Avslutad' && !nextDate(i) && !(i.scope.level === 'Individ' && student(i.scope.studentId)?.archived))
+    .map((i): Undated => ({ link: { kind: 'intervention', id: i.id }, title: i.title, context: `Insats · ${scopeLabel(i.scope, w.students)}` }))
   return [...cases, ...interventions]
 }
 
-export type GoalCheck = { goal: Goal; student: Student; latest: number | null; lastMeasured: Measurement['date'] | null; stale: boolean }
+export type StudentOverview = { student: Student; openCases: number; interventions: number; next: DatedItem | null }
 
-/** Aktiva mål, de som väntat längst på en mätning först. Ordningen säger inget om hur det går för eleven. */
-export function collectGoalChecks(w: Workspace, now: Date = new Date()): GoalCheck[] {
-  return w.goals
-    .flatMap((goal) => {
-      const student = w.students.find((s) => s.id === goal.studentId)
-      if (goal.status !== 'Aktivt' || !student || student.archived) return []
-      const measured = measurementsFor(goal.id, w.measurements)
-      const lastMeasured = measured.at(-1)?.date ?? null
-      const since = lastMeasured ?? goal.createdAt
-      return [{ since: since.slice(0, 10), check: { goal, student, lastMeasured, latest: numericPoints(measured).at(-1)?.value ?? null, stale: -daysUntil(since, now) >= STALE_GOAL_DAYS } }]
-    })
-    .sort((a, b) => a.since.localeCompare(b.since))
-    .map((x) => x.check)
+/** Alla elever med det som pågår. Den som har närmast datum kommer först, den som saknar datum sist. */
+export function collectStudents(w: Workspace, now: Date = new Date()): StudentOverview[] {
+  const todo = collectTodo(w, now)
+  return w.students
+    .map((student) => ({
+      student,
+      openCases: w.cases.filter((c) => c.studentId === student.id && c.status !== 'Avslutat').length,
+      interventions: w.interventions.filter((i) => i.status !== 'Avslutad' && scopeStudentIds(i.scope).includes(student.id)).length,
+      next: todo.find((i) => i.studentIds.includes(student.id)) ?? null,
+    }))
+    .sort((a, b) => (a.next?.dueDate ?? '9999').localeCompare(b.next?.dueDate ?? '9999') || a.student.alias.localeCompare(b.student.alias, 'sv', { numeric: true }))
 }

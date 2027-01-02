@@ -29,24 +29,20 @@ npm run preview
 
 ## Funktioner
 
-- Översikt med det som är försenat eller infaller inom 14 dagar. Ärenden och insatser går att följa upp direkt på raden.
-- Pågående ärenden utan datum, eller som legat orörda i 30 dagar, lyfts under Riskerar att glömmas.
-- Varje sida och ärende har en egen adress, så bakåtknappen och omladdning fungerar.
-- Fritextfält stoppar personnummer. Namn går inte att känna igen automatiskt.
-- Varje ärende har ett planerat uppföljnings-/utvärderingsdatum.
-- Skapa, söka, filtrera och sortera ärenden.
-- Ärendepanel med process, anteckningar, nästa steg och stödfrågor.
-- Ändra ärendestatus och prioritet.
-- Arbetsområden för kartläggning, stödinsatser, handledning, elevhälsa, läs/skriv och matematik.
-- Elevprofiler med nuläge, styrkor, mål och mättillfällen, och en graf över utvecklingen mot målet.
-- Stödinsatser för elev, grupp eller organisation: planera, logga varje tillfälle, utvärdera och besluta om nästa steg.
-- Översikten påminner om ärenden, insatser, mål och egna påminnelser.
-- Månadskalender med veckonummer som samlar allt som har ett datum. Den är inte kopplad till någon extern kalender.
-- Lokal lagring i webbläsaren med versionerat format och migrering från 1.0 och 1.1. Data som inte går att läsa kopieras till `sph-data-backup` innan den ersätts.
+DASH visar vad som ska göras och i vilken ordning. Själva dokumentationen (kartläggning, åtgärdsprogram, mål, utvärdering) görs i Prorenata och kopieras inte hit. Systemen är inte ihopkopplade.
+
+- Översikt med allt som har ett datum, i datumordning. Samma datum: hög prioritet först. Det som saknar datum visas för sig.
+- Alla elever på översikten, den med närmast datum först.
+- "Klar" på varje rad: sätt nästa datum eller avsluta.
+- Ärenden med status, prioritet, datum, nästa steg och egna minnesanteckningar.
+- Stödinsatser för elev, grupp eller organisation: vem, start och när de ska utvärderas.
+- Reflektionsstöd: en prompt som byggs av frågorna man väljer. Ingen AI-koppling.
+- Månadskalender med veckonummer, och egna påminnelser. Inte kopplad till någon extern kalender.
 - Sökning över elever, ärenden och insatser (Ctrl K eller ⌘K).
-- Hjälpsida med säkerhetskopia som kan sparas och läsas in. Filen är inte krypterad.
-- Fiktiva exempeldata som kan återställas eller tas bort.
-- Materialbank, skolutveckling och dokument visas inte förrän de har innehåll.
+- Allt sparas automatiskt i webbläsaren. Ändringar på ett ärende går att ångra.
+- Säkerhetskopia som kan sparas och läsas in. Filen är inte krypterad.
+- Fritextfält stoppar personnummer. Namn går inte att känna igen automatiskt.
+- Mål, mätningar och utvärderingar från tidigare versioner finns kvar som läsbara "Tidigare uppgifter". Aktiva måldatum blir påminnelser.
 
 ## Viktigt om data och säkerhet
 
@@ -57,7 +53,7 @@ Innan verklig verksamhetsanvändning krävs bland annat beslut från huvudman/IT
 ## Struktur
 
 - `src/domain/` – datamodell, datumlogik, påminnelser, lagring och tester (ingen React här, så logiken kan flyttas till en backend)
-- `src/views/` – sidor: översikt, kalender, elever, elevprofil, stödinsatser, insatsdetalj, ärenden, ärendedetalj, arbetsområde
+- `src/views/` – sidor: översikt, kalender, elever, elev, ärenden, ärende, stödinsatser, insats, hjälp
 - `src/components/` – återanvändbara delar: meny, modal, märken
 - `src/App.tsx` – state och vilken sida som visas
 - `src/routing.ts`, `src/useRoute.ts` – adresser, bakåtknapp och rullningsläge

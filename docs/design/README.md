@@ -24,11 +24,13 @@ Appen är ett arbetsverktyg som används hela dagen. Därför är **Linear stomm
 
 Översikten svarar på **vad som behöver göras**, inte på vad som finns.
 
-1. **Att göra nu** har den breda ytan och kommer först på mobil. Högst åtta rader visas, resten fälls ut.
-2. **Det mesta går att göra klart på raden** (Följ upp, Utvärdera, Starta, bocka av). Mål stäms av på elevens sida.
-3. **Ett ärendes försening försvinner inte utan spår här.** Både uppföljning och flyttat datum hamnar i ärendets anteckningar.
-4. **Riskerar att glömmas** fångar det som inget datum bevakar. Gränserna står i `src/domain/overview.ts`.
-5. **Elevernas mål sorteras efter tid sedan mätning**, aldrig efter hur det går. Elever rangordnas inte.
+1. **Datumlistan är sidan.** Allt med datum visas, tidigast först. Försenat, idag och den närmaste veckan visas alltid i sin helhet.
+2. **Ordningen är datum, sedan prioritet.** Hög prioritet går aldrig före ett tidigare datum.
+3. **Allt går att göra klart på raden** med Klar eller Starta.
+4. **Ett ärendes försening försvinner inte utan spår.** Datumbytet hamnar i ärendets anteckningar.
+5. **Saknar datum** fångar det som listan inte kan visa. Allt som pågår finns på ett av de två ställena.
+6. **Alla elever** visas med närmaste datum. Elever rangordnas aldrig efter hur det går.
+7. **Ingen dokumentation här.** Det som hör hemma i Prorenata får inget fält i DASH.
 
 ## Liquid Glass
 
@@ -49,11 +51,11 @@ Nytt glaselement: sätt klassen `glass`, lägg `<GlassLayer />` som första barn
 
 ## Rörelse
 
-Dialog, notis och Mer-menyn kommer in på 240 ms med `--ease-out`. Knappar svarar när de trycks ned. Listor och sidbyten animeras inte, eftersom de används hela dagen. Med `prefers-reduced-motion` blir allt en kort toning.
+Dialog och notis kommer in på 240 ms med `--ease-out`. Knappar svarar när de trycks ned. Listor och sidbyten animeras inte, eftersom de används hela dagen. Med `prefers-reduced-motion` blir allt en kort toning.
 
 ## Mobil
 
-Under 760 px ersätts sidomenyn av en flikrad längst ned (`src/components/MobileNav.tsx`). Arbetsområdena ligger under Mer. Formulärfält har 16 px text, annars zoomar iOS in sidan.
+Under 760 px ersätts sidomenyn av en flikrad längst ned (`src/components/MobileNav.tsx`). Hjälpen nås från toppfältet. Formulärfält har 16 px text, annars zoomar iOS in sidan.
 
 ## Namn och logga
 

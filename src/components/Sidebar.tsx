@@ -1,14 +1,16 @@
-import { CalendarDays, CircleHelp, ClipboardList, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Users } from 'lucide-react'
+import { CalendarDays, CircleHelp, ClipboardList, LayoutDashboard, LifeBuoy, PanelLeftClose, PanelLeftOpen, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { AREAS, HELP } from '../areas'
+import { HELP, INTERVENTIONS } from '../areas'
 import { GlassLayer } from '../glass/GlassLayer'
 import logo from '../logo.svg'
 
-export const MAIN_NAV = [
+/** short används i flikraden på mobil, där bredden är knapp. */
+export const MAIN_NAV: { label: string; short?: string; icon: LucideIcon }[] = [
   { label: 'Översikt', icon: LayoutDashboard },
   { label: 'Kalender', icon: CalendarDays },
   { label: 'Elever', icon: Users },
   { label: 'Ärenden', icon: ClipboardList },
+  { label: INTERVENTIONS, short: 'Insatser', icon: LifeBuoy },
 ]
 
 export function Sidebar({ active, open, openCount, onToggle, onNavigate }: { active: string; open: boolean; openCount: number; onToggle: () => void; onNavigate: (label: string) => void }) {
@@ -36,8 +38,6 @@ export function Sidebar({ active, open, openCount, onToggle, onNavigate }: { act
       </div>
       <nav className="main-nav" aria-label="Huvudmeny">
         {MAIN_NAV.map((n) => item(n.label, n.icon, n.label === 'Ärenden' ? <span className="nav-count">{openCount}</span> : null))}
-        {open && <div className="workspace-label section-label">Arbetsområden</div>}
-        {AREAS.map((a) => item(a.name, a.icon))}
       </nav>
       <div className="sidebar-bottom">
         {item(HELP, CircleHelp)}
