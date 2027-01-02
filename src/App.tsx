@@ -5,16 +5,19 @@ import { NewCaseModal, type NewCaseInput } from './components/NewCaseModal'
 import type { RowAction } from './components/DatedRow'
 import { FinishModal } from './components/FinishModal'
 import { EVALUATION_DAYS, InterventionModal, type InterventionPreset } from './components/InterventionModal'
-import { Sidebar } from './components/Sidebar'
+import { Sidebar, TOOL_NAV } from './components/Sidebar'
 import { MobileNav } from './components/MobileNav'
 import { ReminderModal } from './components/ReminderModal'
 import { StudentModal } from './components/StudentModal'
 import { SearchDialog } from './components/SearchDialog'
-import { HELP, INTERVENTIONS } from './areas'
+import { useChat } from './ai/useChat'
+import { ASSISTANT, HELP, INTERVENTIONS, LAW } from './areas'
 import { CASE_FOLLOW_UP_DAYS, filterCases, nextCaseId, recordFollowUp, sortCases, type SortKey, type StatusFilter } from './domain/cases'
 import { GlassLayer } from './glass/GlassLayer'
 import { toIsoDate } from './domain/dates'
 import { finishIntervention, interventionsForStudent, startIntervention } from './domain/interventions'
+import type { Law } from './domain/law'
+import skollag from './domain/skollag.json'
 import { collectStudents, collectTodo } from './domain/overview'
 import { collectDated, linkLabel, type DatedItem } from './domain/reminders'
 import { createSeedWorkspace } from './domain/seed'
@@ -24,6 +27,8 @@ import { LOCAL_OWNERSHIP, type CaseItem, type FollowUp, type Intervention, type 
 import { clearDrafts } from './useDraft'
 import { useRoute } from './useRoute'
 import { CalendarPage } from './views/CalendarPage'
+import { AssistantPage } from './views/AssistantPage'
+import { LawPage } from './views/LawPage'
 import { CaseDetail } from './views/CaseDetail'
 import { CasesPage } from './views/CasesPage'
 import { Dashboard } from './views/Dashboard'
@@ -32,6 +37,8 @@ import { InterventionDetail } from './views/InterventionDetail'
 import { InterventionsPage } from './views/InterventionsPage'
 import { StudentDetail } from './views/StudentDetail'
 import { StudentsPage } from './views/StudentsPage'
+
+const law: Law = skollag
 
 /** Nytt ändringsdatum på en post som sparas. */
 function touched<T extends { updatedAt: string }>(record: T): T {
@@ -58,6 +65,11 @@ export default function App() {
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const [sidebar, setSidebar] = useState(true)
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null)
+  const chat = useChat(law)
+  const [question, setQuestion] = useState('')
+  /** Ärendet som följer med nästa fråga. Väljs alltid av användaren. */
+  const [chatCaseId, setChatCaseId] = useState('')
+  const [lawQuery, setLawQuery] = useState('')
   const toastTimer = useRef<number | undefined>(undefined)
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), [])
@@ -103,6 +115,8 @@ export default function App() {
     const at = trail.findIndex((l) => l.kind === link.kind && l.id === link.id)
     go({ nav, trail: at === -1 ? [...trail, link] : trail.slice(0, at + 1) })
   }
+  function openLaw(query: string) { setLawQuery(query); navigate(LAW) }
+  function askAbout(text: string, caseId = '') { setQuestion(text); setChatCaseId(caseId); navigate(ASSISTANT) }
   const openCase = (id: string) => open({ kind: 'case', id })
   const openStudent = (id: string) => open({ kind: 'student', id })
   const openIntervention = (id: string) => open({ kind: 'intervention', id })
@@ -217,6 +231,8 @@ export default function App() {
   function replaceWorkspace(next: Workspace, message: string) {
     setWorkspace(next)
     clearDrafts()
+    chat.reset()
+    askAbout('')
     navigate('Översikt')
     notify(message)
   }
@@ -267,7 +283,7 @@ export default function App() {
   if (activeCase) {
     // key: ny komponentinstans per ärende, så att flikar och utkast inte läcker mellan ärenden.
     page = <CaseDetail key={activeCase.id} item={activeCase} students={students} interventions={interventions.filter((i) => i.caseId === activeCase.id)} backLabel={backLabel} onBack={back}
-      onSelectIntervention={openIntervention} onNewIntervention={() => setNewIntervention({ caseId: activeCase.id, studentId: activeCase.studentId })} onUpdate={(p, message) => updateCase(activeCase, p, message)} onNotify={notify} />
+      onSelectIntervention={openIntervention} onNewIntervention={() => setNewIntervention({ caseId: activeCase.id, studentId: activeCase.studentId })} onUpdate={(p, message) => updateCase(activeCase, p, message)} onNotify={notify} onAsk={(text) => askAbout(text, activeCase.id)} />
   } else if (activeIntervention) {
     page = (
       <InterventionDetail key={activeIntervention.id} intervention={activeIntervention} students={students} goals={goals} cases={cases} onFinish={() => setFinishing({ kind: 'intervention', id: activeIntervention.id })}
@@ -289,6 +305,10 @@ export default function App() {
     page = <StudentsPage students={collectStudents(workspace)} onSelect={openStudent} onNew={() => setShowNewStudent(true)} />
   } else if (nav === 'Ärenden') {
     page = <CasesPage cases={listed} students={students} query={query} setQuery={setQuery} status={status} setStatus={setStatus} sort={sort} setSort={setSort} onSelect={openCase} onNew={() => setNewCase({})} />
+  } else if (nav === ASSISTANT) {
+    page = <AssistantPage chat={chat} law={law} workspace={workspace} question={question} setQuestion={setQuestion} caseId={chatCaseId} setCaseId={setChatCaseId} onOpenLaw={openLaw} onNotify={notify} />
+  } else if (nav === LAW) {
+    page = <LawPage law={law} query={lawQuery} setQuery={setLawQuery} onAsk={askAbout} />
   } else if (nav === HELP) {
     page = <HelpPage workspace={workspace} onImport={importBackup} onReset={resetDemo} onClear={clearAll} onNotify={notify} />
   } else if (nav === INTERVENTIONS) {
@@ -303,7 +323,8 @@ export default function App() {
           <GlassLayer />
           <div className="breadcrumbs"><span>Arbetsrum</span><ChevronRight size={14} aria-hidden="true" /><b>{nav}</b>{current && <><ChevronRight size={14} aria-hidden="true" /><b>{linkName(current)}</b></>}</div>
           <div className="top-actions">
-            <div className={`save-state ${saved ? '' : 'failed'}`}>{saved ? <><Check size={14} aria-hidden="true" /> Sparas automatiskt</> : <><TriangleAlert size={14} aria-hidden="true" /> Sparas inte</>}</div>
+            <div className={`save-state ${saved ? '' : 'failed'}`}>{saved ? <><Check size={14} aria-hidden="true" /> Sparas<span className="wide-only"> automatiskt</span></> : <><TriangleAlert size={14} aria-hidden="true" /> Sparas inte</>}</div>
+            {TOOL_NAV.map(({ label, icon: Icon }) => <button key={label} className="icon-btn mobile-only" aria-label={label} title={label} aria-current={nav === label ? 'page' : undefined} onClick={() => navigate(label)}><Icon size={17} /></button>)}
             <button className="icon-btn" aria-label="Sök" title="Sök (Ctrl K eller ⌘K)" onClick={() => setSearching(true)}><Search size={17} /></button>
             <button className="icon-btn" aria-label={HELP} title={HELP} onClick={() => navigate(HELP)}><CircleHelp size={17} /></button>
           </div>

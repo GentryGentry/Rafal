@@ -1,0 +1,72 @@
+/* AI-stöd och Skollagen */
+.main-nav.tool-nav{flex-shrink:0;margin-top:10px;padding-top:10px;border-top:1px solid var(--glass-line)}
+.mobile-only{display:none}
+.button-row,.topic-list{display:flex;flex-wrap:wrap;gap:8px}
+.topic-list{margin-top:12px}
+.assistant-page{max-width:820px}
+.assistant-page .panel a,.footnote a{color:var(--accent-ink)}
+.key-panel h2{display:flex;align-items:center;gap:8px}
+.key-panel p{font-size:var(--fs-md);line-height:1.5;color:var(--text-2)}
+.key-panel form{display:flex;gap:8px;margin:12px 0}
+.key-panel input{flex:1;min-width:0}
+.example-list{display:grid;margin-top:8px}
+.example-list button{padding:11px 0;border:0;border-top:1px solid var(--line-subtle);background:transparent;text-align:left;font-size:var(--fs-md);line-height:1.5;color:var(--text)}
+.example-list button:first-child{border-top:0}
+.example-list button:hover{color:var(--accent-ink)}
+.chat-log{display:grid;gap:12px;margin:14px 0}
+.chat-question{justify-self:end;max-width:85%;padding:10px 14px;border-radius:var(--r-lg);background:var(--accent-soft);font-size:var(--fs-md);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-question small{display:block;margin-top:4px;font-size:var(--fs-sm);color:var(--text-2)}
+.chat-answer{min-width:0}
+.chat-answer>.btn{margin-top:12px}
+.chat-error{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:var(--r-md);background:var(--danger-soft);color:var(--danger-ink);font-size:var(--fs-md)}
+.chat-end{scroll-margin-bottom:260px}
+.thinking{display:flex;align-items:center;gap:8px;margin:0}
+.answer-text{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.answer-text>*{margin:0 0 10px}
+.answer-text>:last-child{margin-bottom:0}
+.answer-text h3{font-size:var(--fs-lg);font-weight:var(--fw-semibold)}
+.answer-text ul,.answer-text ol{padding-left:20px}
+.answer-text li+li{margin-top:4px}
+.law-ref{padding:0;border:0;background:transparent;font:inherit;color:var(--accent-ink);text-decoration:underline;text-underline-offset:2px}
+.law-unknown{color:var(--danger-ink)}
+.composer{position:sticky;bottom:16px;box-shadow:0 8px 24px var(--shadow-xs)}
+.composer textarea{width:100%;resize:vertical}
+.composer-row{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+.composer-row select{min-width:0;max-width:340px}
+.sent-context{margin-top:10px;font-size:var(--fs-sm);color:var(--text-2)}
+.sent-context summary{cursor:pointer}
+.sent-context p{margin:6px 0 0;padding:8px 10px;border-radius:var(--r-md);background:var(--surface-2);white-space:pre-wrap;max-height:120px;overflow:auto}
+.law-tools{display:flex;gap:8px;margin-bottom:14px}
+.law-search{flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--surface);padding:0 6px 0 14px}
+.law-search:focus-within{box-shadow:var(--focus-ring)}
+.law-search input{height:40px;outline:none}
+.law-tools select{width:260px}
+.law-list{display:grid;gap:8px}
+.law-section summary{display:flex;align-items:baseline;gap:12px;cursor:pointer;font-size:var(--fs-md);list-style:none}
+.law-section summary::-webkit-details-marker{display:none}
+.law-section summary b{flex:1;min-width:0;font-weight:var(--fw-medium)}
+.law-number{min-width:84px;font-variant-numeric:tabular-nums;color:var(--text-2)}
+.law-change{font-size:var(--fs-sm);color:var(--warn-ink)}
+.law-text{max-width:70ch;margin:12px 0;font-size:14px;line-height:1.6;white-space:pre-line}
+.law-coming{margin:12px 0;padding:12px 14px;border-radius:var(--r-md);background:var(--surface-2);font-size:var(--fs-md)}
+.law-coming .law-text{margin:8px 0 0}
+@media(max-width:760px){
+  .mobile-only{display:grid}
+  .law-tools{flex-direction:column}
+  .law-tools select{width:100%}
+  .law-section summary{flex-wrap:wrap;gap:4px 12px}
+  .law-section summary b{flex-basis:100%;order:3}
+  .composer{position:static}
+  .key-panel form{flex-direction:column}
+}
+.text-button{justify-self:start;padding:8px 0;border:0;background:transparent;font-size:var(--fs-sm);color:var(--text-2);text-decoration:underline}
+.composer textarea,.composer select,.key-panel input,.law-tools select{border:1px solid var(--line);border-radius:var(--r-md);background-color:var(--surface);color:var(--text);font-size:var(--fs-md);outline:none}
+.composer textarea{padding:9px 10px;font-size:14px;line-height:1.5}
+.composer select,.key-panel input,.law-tools select{height:34px;padding:0 10px}
+.law-tools select{height:42px}
+.composer select,.law-tools select{appearance:none;padding-right:30px;background-image:var(--icon-chevron);background-repeat:no-repeat;background-position:right 8px center;text-overflow:ellipsis}
+.composer textarea:focus,.composer select:focus,.key-panel input:focus,.law-tools select:focus{border-color:var(--accent-ink);box-shadow:0 0 0 3px var(--accent-soft)}
+@media(max-width:760px){
+  .wide-only{display:none}
+  .composer textarea,.composer select,.key-panel input,.law-tools select{font-size:16px}
+}

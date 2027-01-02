@@ -36,7 +36,8 @@ DASH visar vad som ska göras och i vilken ordning. Själva dokumentationen (kar
 - "Klar" på varje rad: sätt nästa datum eller avsluta.
 - Ärenden med status, prioritet, datum, nästa steg och egna minnesanteckningar.
 - Stödinsatser för elev, grupp eller organisation: vem, start och när de ska utvärderas.
-- Reflektionsstöd: en prompt som byggs av frågorna man väljer. Ingen AI-koppling.
+- AI-stöd: chatt med Claude (`claude-opus-5-6`) som får reglerna om stöd i skollagen med sig. Inne i Claude används det inloggade kontot, annars en egen nyckel som bara finns i webbläsaren. Ett ärende följer bara med om man väljer det, utan elevens benämning, ärendenummer och anteckningar. Chatten sparas inte.
+- Skollagen: sökning i hela lagtexten, med beslutade ändringar. Uppdatera texten med `npm run skollag`.
 - Månadskalender med veckonummer, och egna påminnelser. Inte kopplad till någon extern kalender.
 - Sökning över elever, ärenden och insatser (Ctrl K eller ⌘K).
 - Allt sparas automatiskt i webbläsaren. Ändringar på ett ärende går att ångra.
@@ -53,7 +54,9 @@ Innan verklig verksamhetsanvändning krävs bland annat beslut från huvudman/IT
 ## Struktur
 
 - `src/domain/` – datamodell, datumlogik, påminnelser, lagring och tester (ingen React här, så logiken kan flyttas till en backend)
-- `src/views/` – sidor: översikt, kalender, elever, elev, ärenden, ärende, stödinsatser, insats, hjälp
+- `src/views/` – sidor: översikt, kalender, elever, elev, ärenden, ärende, stödinsatser, insats, AI-stöd, Skollagen, hjälp
+- `src/ai/` – anslutningen till Claude och chattens tillstånd
+- `scripts/hamta-skollag.mjs` – hämtar lagtexten från riksdagens öppna data till `src/domain/skollag.json`
 - `src/components/` – återanvändbara delar: meny, modal, märken
 - `src/App.tsx` – state och vilken sida som visas
 - `src/routing.ts`, `src/useRoute.ts` – adresser, bakåtknapp och rullningsläge
@@ -65,4 +68,4 @@ Nästa rimliga steg är:
 1. Införa inloggning och organisations-/teamstruktur.
 2. Byta lokal lagring mot godkänd backend.
 3. Lägga till versionshanterade mallar och export.
-4. Koppla AI först när personuppgifts- och leverantörsfrågor är godkända.
+4. Använd AI-stödet för riktiga elever först när personuppgifts- och leverantörsfrågor är godkända.

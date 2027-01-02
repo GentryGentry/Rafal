@@ -9,7 +9,7 @@ import { containsPersonalNumber } from '../domain/students'
 import { CHOOSABLE_STATUSES, PRIORITIES, type CaseItem, type Intervention, type Priority, type Student } from '../domain/types'
 import { useDraft } from '../useDraft'
 
-const TABS = ['Översikt', 'Anteckningar', 'Reflektionsstöd'] as const
+const TABS = ['Översikt', 'Anteckningar', 'AI-stöd'] as const
 
 /** Valda frågor följer med, så att prompten handlar om det man faktiskt undrar över. */
 function reflectionPrompt(questions: string[]): string {
@@ -31,9 +31,11 @@ type Props = {
   /** Med meddelande visas en notis där ändringen går att ångra. */
   onUpdate: (p: Partial<CaseItem>, message?: string) => void
   onNotify: (msg: string) => void
+  /** Öppnar AI-stödet med frågan ifylld och ärendet valt. */
+  onAsk: (question: string) => void
 }
 
-export function CaseDetail({ item, students, interventions, backLabel, onBack, onSelectIntervention, onNewIntervention, onUpdate, onNotify }: Props) {
+export function CaseDetail({ item, students, interventions, backLabel, onBack, onSelectIntervention, onNewIntervention, onUpdate, onNotify, onAsk }: Props) {
   const [tab, setTab] = useState<(typeof TABS)[number]>('Översikt')
   const [note, setNote] = useDraft(`note:${item.id}`)
   const [nextDraft, setNextDraft] = useState(item.next)
@@ -115,10 +117,10 @@ export function CaseDetail({ item, students, interventions, backLabel, onBack, o
         </section>
       )}
 
-      {tab === 'Reflektionsstöd' && (
+      {tab === 'AI-stöd' && (
         <section className="panel ai-panel">
-          <div className="ai-header"><div className="ai-symbol"><Sparkles size={18} aria-hidden="true" /></div><div><h2>Pedagogiskt reflektionsstöd</h2><p>Frågor att använda som stöd i din professionella analys.</p></div><span className="local-label">Ingen AI-koppling</span></div>
-          <h3>Välj frågorna som ska med i prompten</h3>
+          <div className="ai-header"><div className="ai-symbol"><Sparkles size={18} aria-hidden="true" /></div><div><h2>Pedagogiskt reflektionsstöd</h2><p>Välj vad du undrar över och fortsätt till AI-stödet.</p></div></div>
+          <h3>Välj det du vill resonera om</h3>
           {item.questions.map((q) => (
             <label className="question-row" key={q}>
               <input type="checkbox" checked={item.questionsDone.includes(q)} onChange={(e) => onUpdate({ questionsDone: e.target.checked ? [...item.questionsDone, q] : item.questionsDone.filter((x) => x !== q) })} />
@@ -126,10 +128,13 @@ export function CaseDetail({ item, students, interventions, backLabel, onBack, o
             </label>
           ))}
           <div className="prompt-box">
-            <b>Generell prompt för en godkänd AI-tjänst</b>
+            <b>Din fråga</b>
             <p className="prompt-text">{prompt}</p>
-            <div className="privacy-note warn"><ShieldCheck size={16} aria-hidden="true" /><span>Klistra aldrig in elevuppgifter i en extern AI-tjänst som inte är godkänd av huvudmannen. Beskriv situationen generellt.</span></div>
-            <button className="btn secondary" onClick={copyPrompt}><Copy size={14} /> Kopiera prompt</button>
+            <div className="privacy-note warn"><ShieldCheck size={16} aria-hidden="true" /><span>Inget skickas förrän du trycker på Skicka på nästa sida. Där ser du också vad som följer med från ärendet.</span></div>
+            <div className="button-row">
+              <button className="btn primary" onClick={() => onAsk(prompt)}><Sparkles size={14} /> Fortsätt till AI-stöd</button>
+              <button className="btn secondary" onClick={copyPrompt}><Copy size={14} /> Kopiera frågan</button>
+            </div>
           </div>
         </section>
       )}

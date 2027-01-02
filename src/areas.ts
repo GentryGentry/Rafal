@@ -3,5 +3,8 @@ export const AREAS = ['Kartläggning', 'Stödinsatser', 'Handledning', 'Läs och
 
 export const INTERVENTIONS = 'Stödinsatser'
 
+export const ASSISTANT = 'AI-stöd'
+export const LAW = 'Skollagen'
+
 /** Sidan med hjälp, säkerhetskopia och exempeldata. */
 export const HELP = 'Hjälp och data'
