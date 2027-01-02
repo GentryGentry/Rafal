@@ -32,6 +32,11 @@ Appen är ett arbetsverktyg som används hela dagen. Därför är **Linear stomm
 6. **Alla elever** visas med närmaste datum. Elever rangordnas aldrig efter hur det går.
 7. **Ingen dokumentation här.** Det som hör hemma i Prorenata får inget fält i DASH.
 
+## Prompt till ChatGPT och Skollagen
+
+1. **Appen skickar inget själv.** Texten visas och går att ändra innan den kopieras.
+2. **Lagtexten visas ordagrant**, med datum för när den hämtades och när den ändras.
+
 ## Liquid Glass
 
 Glas är ett eget lager för **navigation, dialoger och notiser** som svävar ovanpå innehållet. Det följer Apples egen regel: "Don't use Liquid Glass in the content layer" ([HIG, Materials](https://developer.apple.com/design/human-interface-guidelines/materials)).

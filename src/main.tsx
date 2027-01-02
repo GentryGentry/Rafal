@@ -11,6 +11,7 @@ import './theme/interventions.css'
 import './theme/calendar.css'
 import './theme/help.css'
 import './theme/overview.css'
+import './theme/lookup.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode><App /></StrictMode>,

@@ -17,6 +17,7 @@ const QUESTIONS = [
   { q: 'Hur byter jag status på ett ärende?', a: 'Öppna ärendet och tryck på statusen högst upp. Blev det fel går det att ångra i notisen.' },
   { q: 'Var är målen och mätningarna?', a: 'De dokumenteras i Prorenata. Det du redan hade skrivit i DASH finns under ”Tidigare uppgifter” på eleven och insatsen.' },
   { q: 'Är DASH kopplat till Prorenata?', a: 'Nej. Du söker upp eleven där själv, och datum som ändras i Prorenata behöver du ändra här också.' },
+  { q: 'Hur använder jag ChatGPT med DASH?', a: 'Tryck på ”Prompt till ChatGPT” på eleven eller ärendet. DASH sammanställer behov, ärenden, anteckningar och insatser. Läs igenom, kopiera och klistra in i ChatGPT. DASH skickar inget själv.' },
   { q: 'Får jag påminnelser på mobilen?', a: 'Nej. Appen skickar inga notiser, så du behöver öppna den för att se vad som är på gång.' },
   { q: 'Kan jag se samma innehåll på en annan dator?', a: 'Inte automatiskt. Spara en säkerhetskopia här och läs in den där.' },
 ]

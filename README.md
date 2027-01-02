@@ -36,7 +36,8 @@ DASH visar vad som ska göras och i vilken ordning. Själva dokumentationen (kar
 - "Klar" på varje rad: sätt nästa datum eller avsluta.
 - Ärenden med status, prioritet, datum, nästa steg och egna minnesanteckningar.
 - Stödinsatser för elev, grupp eller organisation: vem, start och när de ska utvärderas.
-- Reflektionsstöd: en prompt som byggs av frågorna man väljer. Ingen AI-koppling.
+- Prompt till ChatGPT: en knapp på eleven och ärendet sammanställer behov, styrkor, ärenden, anteckningar och insatser. Texten går att ändra innan den kopieras. Appen skickar inget själv, och elevernas benämningar, ärendenummer, gruppnamn och ansvarigas namn följer inte med.
+- Skollagen: sökning i hela lagtexten, med beslutade ändringar. Uppdatera texten med `npm run skollag`.
 - Månadskalender med veckonummer, och egna påminnelser. Inte kopplad till någon extern kalender.
 - Sökning över elever, ärenden och insatser (Ctrl K eller ⌘K).
 - Allt sparas automatiskt i webbläsaren. Ändringar på ett ärende går att ångra.
@@ -53,7 +54,8 @@ Innan verklig verksamhetsanvändning krävs bland annat beslut från huvudman/IT
 ## Struktur
 
 - `src/domain/` – datamodell, datumlogik, påminnelser, lagring och tester (ingen React här, så logiken kan flyttas till en backend)
-- `src/views/` – sidor: översikt, kalender, elever, elev, ärenden, ärende, stödinsatser, insats, hjälp
+- `src/views/` – sidor: översikt, kalender, elever, elev, ärenden, ärende, stödinsatser, insats, Skollagen, hjälp
+- `scripts/hamta-skollag.mjs` – hämtar lagtexten från riksdagens öppna data till `src/domain/skollag.json`
 - `src/components/` – återanvändbara delar: meny, modal, märken
 - `src/App.tsx` – state och vilken sida som visas
 - `src/routing.ts`, `src/useRoute.ts` – adresser, bakåtknapp och rullningsläge
@@ -65,4 +67,4 @@ Nästa rimliga steg är:
 1. Införa inloggning och organisations-/teamstruktur.
 2. Byta lokal lagring mot godkänd backend.
 3. Lägga till versionshanterade mallar och export.
-4. Koppla AI först när personuppgifts- och leverantörsfrågor är godkända.
+4. Använd prompten för riktiga elever först när personuppgifts- och leverantörsfrågor är godkända.

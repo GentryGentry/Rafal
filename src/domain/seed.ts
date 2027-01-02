@@ -29,11 +29,11 @@ export function createSeedCases(now: Date = new Date()): CaseItem[] {
 export function createSeedWorkspace(now: Date = new Date()): Workspace {
   const day = (n: number) => toIsoDate(addDays(now, n))
   const base = (id: string) => ({ ...LOCAL_OWNERSHIP, id, createdAt: addDays(now, -70).toISOString(), updatedAt: now.toISOString() })
-  const student = (letter: string, grade: string) => ({ ...base(`demo-elev-${letter}`), alias: `Elev ${letter.toUpperCase()}`, grade, developmentAreas: [], strengths: '', currentState: '', archived: false })
+  const student = (letter: string, grade: string, currentState = '', strengths = '') => ({ ...base(`demo-elev-${letter}`), alias: `Elev ${letter.toUpperCase()}`, grade, developmentAreas: [], strengths, currentState, archived: false })
   return {
     cases: createSeedCases(now),
     students: [
-      student('a', 'Årskurs 3'), student('b', 'Årskurs 2'), student('c', 'Årskurs 5'), student('d', 'Årskurs 7'), student('e', 'Årskurs 4'), student('f', 'Årskurs 6'),
+      student('a', 'Årskurs 3', 'Tappar långa instruktioner. Behöver tid för att komma igång.', 'Arbetar bra i par och med bildstöd.'), student('b', 'Årskurs 2'), student('c', 'Årskurs 5', 'Lämnar textuppgifter i matematik tomma. Ber sällan om hjälp.', 'Räknar säkert när uppgiften läses upp. Förklarar gärna muntligt.'), student('d', 'Årskurs 7'), student('e', 'Årskurs 4'), student('f', 'Årskurs 6'),
     ],
     goals: [],
     measurements: [],

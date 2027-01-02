@@ -1,0 +1,36 @@
+/* Skollagen och prompten till ChatGPT */
+.main-nav.tool-nav{flex-shrink:0;margin-top:10px;padding-top:10px;border-top:1px solid var(--glass-line)}
+.mobile-only{display:none}
+.topic-list{display:flex;flex-wrap:wrap;gap:8px}
+.topic-list{margin-top:12px}
+.law-tools{display:flex;gap:8px;margin-bottom:14px}
+.law-search{flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--surface);padding:0 6px 0 14px}
+.law-search:focus-within{box-shadow:var(--focus-ring)}
+.law-search input{height:40px;outline:none}
+.law-tools select{width:260px}
+.law-list{display:grid;gap:8px}
+.law-section summary{display:flex;align-items:baseline;gap:12px;cursor:pointer;font-size:var(--fs-md);list-style:none}
+.law-section summary::-webkit-details-marker{display:none}
+.law-section summary b{flex:1;min-width:0;font-weight:var(--fw-medium)}
+.law-number{min-width:84px;font-variant-numeric:tabular-nums;color:var(--text-2)}
+.law-change{font-size:var(--fs-sm);color:var(--warn-ink)}
+.law-text{max-width:70ch;margin:12px 0;font-size:14px;line-height:1.6;white-space:pre-line}
+.law-coming{margin:12px 0;padding:12px 14px;border-radius:var(--r-md);background:var(--surface-2);font-size:var(--fs-md)}
+.law-coming .law-text{margin:8px 0 0}
+@media(max-width:760px){
+  .mobile-only{display:grid}
+  .law-tools{flex-direction:column}
+  .law-tools select{width:100%}
+  .law-section summary{flex-wrap:wrap;gap:4px 12px}
+  .law-section summary b{flex-basis:100%;order:3}
+}
+.law-tools select{height:42px}
+@media(max-width:760px){
+  .wide-only{display:none}
+}
+.footnote a{color:var(--accent-ink)}
+.law-tools select{border:1px solid var(--line);border-radius:var(--r-md);background-color:var(--surface);color:var(--text);font-size:var(--fs-md);outline:none;height:42px;padding:0 30px 0 10px;appearance:none;background-image:var(--icon-chevron);background-repeat:no-repeat;background-position:right 8px center;text-overflow:ellipsis}
+.law-tools select:focus{border-color:var(--accent-ink);box-shadow:0 0 0 3px var(--accent-soft)}
+.modal .prompt-summary{min-height:180px;max-height:38vh;field-sizing:fixed;resize:vertical}
+@media(max-width:760px){.law-tools select{font-size:16px}}
+@media(max-width:760px){.detail-actions{flex-wrap:wrap;justify-content:flex-start}}
