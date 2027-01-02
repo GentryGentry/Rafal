@@ -32,11 +32,10 @@ Appen är ett arbetsverktyg som används hela dagen. Därför är **Linear stomm
 6. **Alla elever** visas med närmaste datum. Elever rangordnas aldrig efter hur det går.
 7. **Ingen dokumentation här.** Det som hör hemma i Prorenata får inget fält i DASH.
 
-## AI-stöd och Skollagen
+## Prompt till ChatGPT och Skollagen
 
-1. **Inget skickas utan ett tryck på Skicka.** Det som följer med från ett ärende visas i klartext före.
-2. **Paragrafer i svaret går att öppna.** En paragraf som inte finns i lagen märks ut i rött.
-3. **Lagtexten visas ordagrant**, med datum för när den hämtades och när den ändras.
+1. **Appen skickar inget själv.** Texten visas och går att ändra innan den kopieras.
+2. **Lagtexten visas ordagrant**, med datum för när den hämtades och när den ändras.
 
 ## Liquid Glass
 

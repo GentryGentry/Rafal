@@ -57,7 +57,8 @@ export const STAGES = [
 export type RecordBase = Ownership & { id: string; createdAt: string; updatedAt: string }
 
 /*
- * Nuläge, styrkor, mål, mättillfällen, syfte, tillfällen, utvärderingar och ärendets steg dokumenteras i Prorenata.
+ * Elevens currentState (Behov) och strengths är korta stödord till prompten i prompt.ts.
+ * Utvecklingsområden, mål, mättillfällen, syfte, tillfällen, utvärderingar och ärendets steg dokumenteras i Prorenata.
  * Fälten finns kvar här för att det som redan är sparat ska kunna läsas (se EarlierData.tsx). Inget nytt skrivs i dem.
  */
 

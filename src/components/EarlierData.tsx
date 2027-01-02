@@ -22,8 +22,6 @@ const join = (...parts: (string | false | null)[]) => parts.filter(Boolean).join
 export function EarlierStudentData({ student, goals, measurements }: { student: Student; goals: Goal[]; measurements: Measurement[] }) {
   return (
     <EarlierData entries={[
-      { label: 'Nuläge', lines: [student.currentState] },
-      { label: 'Styrkor och intressen', lines: [student.strengths] },
       { label: 'Utvecklingsområden', lines: [student.developmentAreas.join(', ')] },
       ...goals.filter((g) => g.studentId === student.id).map((g) => ({
         label: `Mål: ${g.description}`,

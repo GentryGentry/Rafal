@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Archive, ArchiveRestore, ArrowLeft, CheckCircle2, ChevronRight, Plus } from 'lucide-react'
+import { Archive, ArchiveRestore, ArrowLeft, CheckCircle2, ChevronRight, MessageSquareText, Plus } from 'lucide-react'
 import { DatedRow, type RowAction } from '../components/DatedRow'
 import { EarlierStudentData } from '../components/EarlierData'
 import { InterventionPanel } from '../components/InterventionList'
@@ -28,11 +28,19 @@ type Props = {
   onToggleReminder: (id: string) => void
   actionFor: (item: DatedItem) => RowAction | undefined
   onSaveStudent: (s: Student) => void
+  onPrompt: () => void
 }
 
-export function StudentDetail({ student, goals, measurements, cases, interventions, students, todo, backLabel, onBack, onSelectCase, onSelectIntervention, onNewIntervention, onNewCase, onOpenItem, onToggleReminder, actionFor, onSaveStudent }: Props) {
+export function StudentDetail({ student, goals, measurements, cases, interventions, students, todo, backLabel, onBack, onSelectCase, onSelectIntervention, onNewIntervention, onNewCase, onOpenItem, onToggleReminder, actionFor, onSaveStudent, onPrompt }: Props) {
   const [grade, setGrade] = useState(student.grade)
+  const [needs, setNeeds] = useState(student.currentState)
+  const [strengths, setStrengths] = useState(student.strengths)
   const badGrade = containsPersonalNumber(grade)
+
+  function saveAbout(change: { currentState: string } | { strengths: string }) {
+    const [[key, value]] = Object.entries(change) as [['currentState' | 'strengths', string]]
+    if (value !== student[key] && !containsPersonalNumber(value)) onSaveStudent({ ...student, [key]: value })
+  }
 
   return (
     <div className="page detail-page">
@@ -43,6 +51,7 @@ export function StudentDetail({ student, goals, measurements, cases, interventio
           <button className="btn secondary" onClick={() => onSaveStudent({ ...student, archived: !student.archived })}>
             {student.archived ? <><ArchiveRestore size={15} /> Återställ</> : <><Archive size={15} /> Arkivera</>}
           </button>
+          <button className="btn secondary" onClick={onPrompt}><MessageSquareText size={15} /> Prompt till ChatGPT</button>
           <button className="btn primary" onClick={onNewCase}><Plus size={16} /> Nytt ärende</button>
         </div>
       </div>
@@ -53,6 +62,17 @@ export function StudentDetail({ student, goals, measurements, cases, interventio
           <div className="section-heading"><div><h2>Att göra, i datumordning</h2></div></div>
           {todo.map((item) => <DatedRow key={item.key} item={item} onOpen={onOpenItem} onToggle={onToggleReminder} action={actionFor(item)} />)}
           {!todo.length && <div className="all-clear"><CheckCircle2 size={16} aria-hidden="true" /> Inget har ett datum.</div>}
+        </section>
+        <section className="panel about-student">
+          <div className="section-heading"><div><h2>Kort om eleven</h2><p>Stödord som följer med i prompten till ChatGPT. Dokumentationen skrivs i Prorenata.</p></div></div>
+          <label className="field-label">Behov
+            <textarea rows={3} value={needs} placeholder="Ex. Kommer inte igång med textuppgifter, tappar instruktioner" onChange={(e) => setNeeds(e.target.value)} onBlur={() => saveAbout({ currentState: needs.trim() })} />
+          </label>
+          {containsPersonalNumber(needs) && <PersonalNumberError hint="Fältet sparas inte förrän det är borta." />}
+          <label className="field-label">Styrkor och det som fungerar
+            <textarea rows={2} value={strengths} placeholder="Ex. Räknar säkert, gillar att förklara muntligt" onChange={(e) => setStrengths(e.target.value)} onBlur={() => saveAbout({ strengths: strengths.trim() })} />
+          </label>
+          {containsPersonalNumber(strengths) && <PersonalNumberError hint="Fältet sparas inte förrän det är borta." />}
         </section>
         </div>
         <aside className="student-side">

@@ -42,13 +42,13 @@ export function searchTerms(query: string): string[] {
 
 const REFERENCE = /(\d+(?:\s[a-z])?)\s*kap\.?\s*(?:(\d+(?:\s?[a-z])?)(?:\s*§|$))?/i
 
-/** all: alla ord måste finnas (sökrutan). any: så många som möjligt, ovanliga ord väger tyngst (underlag till AI). */
-export function searchLaw(sections: Section[], query: string, mode: 'all' | 'any' = 'all'): Section[] {
+/** Alla ord måste finnas. Ovanliga ord och träffar i rubriken väger tyngst. */
+export function searchLaw(sections: Section[], query: string): Section[] {
   const ref = REFERENCE.exec(query)
   if (ref) {
     const number = ref[2]?.replace(/(\d)([a-z])/i, '$1 $2').toLowerCase()
     const exact = sections.filter((s) => s.chapter === ref[1].toLowerCase() && (!number || s.number === number))
-    if (exact.length && mode === 'all') return exact
+    if (exact.length) return exact
   }
   const terms = searchTerms(query)
   if (!terms.length) return []
@@ -70,22 +70,7 @@ export function searchLaw(sections: Section[], query: string, mode: 'all' | 'any
       // Reglerna om stöd i skolan före motsvarande regler för förskola och vuxenutbildning.
       return { s, score: s.chapter === '3' ? score * 1.5 : score, found }
     })
-    .filter(({ score, found }) => score > 0 && (mode === 'any' || found === terms.length))
+    .filter(({ score, found }) => score > 0 && found === terms.length)
     .sort((a, b) => b.score - a.score)
     .map(({ s }) => s)
-}
-
-export type TextPart = string | { label: string; chapter: string; number: string }
-
-/** Delar upp text vid hänvisningar som ”3 kap. 7 §”, så att de går att öppna. */
-export function splitReferences(text: string): TextPart[] {
-  const parts: TextPart[] = []
-  let at = 0
-  for (const m of text.matchAll(/(\d+(?:\s[a-z])?)\s*kap\.?\s*(\d+)(?:\s?([a-z]))?\s*§/gi)) {
-    if (m.index > at) parts.push(text.slice(at, m.index))
-    parts.push({ label: m[0], chapter: m[1].toLowerCase(), number: m[3] ? `${m[2]} ${m[3].toLowerCase()}` : m[2] })
-    at = m.index + m[0].length
-  }
-  if (at < text.length) parts.push(text.slice(at))
-  return parts
 }

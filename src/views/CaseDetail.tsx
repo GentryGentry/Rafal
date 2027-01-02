@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, Copy, Plus, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowLeft, MessageSquareText, Plus, ShieldCheck } from 'lucide-react'
 import { EarlierCaseData } from '../components/EarlierData'
 import { InterventionPanel } from '../components/InterventionList'
 import { DueBadge, PersonalNumberError } from '../components/ui'
@@ -9,16 +9,7 @@ import { containsPersonalNumber } from '../domain/students'
 import { CHOOSABLE_STATUSES, PRIORITIES, type CaseItem, type Intervention, type Priority, type Student } from '../domain/types'
 import { useDraft } from '../useDraft'
 
-const TABS = ['Översikt', 'Anteckningar', 'AI-stöd'] as const
-
-/** Valda frågor följer med, så att prompten handlar om det man faktiskt undrar över. */
-function reflectionPrompt(questions: string[]): string {
-  return [
-    'Hjälp mig att resonera kring ett pedagogiskt ärende. Skilj mellan observerade fakta, hypoteser och frågor som behöver undersökas vidare. ' +
-    'Föreslå relevanta pedagogiska nästa steg på individ-, grupp- och organisationsnivå utan att dra slutsatser om diagnos eller fatta beslut om stöd.',
-    ...(questions.length ? [`Utgå särskilt från de här frågorna:\n${questions.map((q) => `- ${q}`).join('\n')}`] : []),
-  ].join('\n\n')
-}
+const TABS = ['Översikt', 'Anteckningar'] as const
 
 type Props = {
   item: CaseItem
@@ -31,17 +22,15 @@ type Props = {
   /** Med meddelande visas en notis där ändringen går att ångra. */
   onUpdate: (p: Partial<CaseItem>, message?: string) => void
   onNotify: (msg: string) => void
-  /** Öppnar AI-stödet med frågan ifylld och ärendet valt. */
-  onAsk: (question: string) => void
+  onPrompt: () => void
 }
 
-export function CaseDetail({ item, students, interventions, backLabel, onBack, onSelectIntervention, onNewIntervention, onUpdate, onNotify, onAsk }: Props) {
+export function CaseDetail({ item, students, interventions, backLabel, onBack, onSelectIntervention, onNewIntervention, onUpdate, onNotify, onPrompt }: Props) {
   const [tab, setTab] = useState<(typeof TABS)[number]>('Översikt')
   const [note, setNote] = useDraft(`note:${item.id}`)
   const [nextDraft, setNextDraft] = useState(item.next)
   const badNote = containsPersonalNumber(note)
   const badNext = containsPersonalNumber(nextDraft)
-  const prompt = reflectionPrompt(item.questions.filter((q) => item.questionsDone.includes(q)))
   const statuses = CHOOSABLE_STATUSES.includes(item.status) ? CHOOSABLE_STATUSES : [item.status, ...CHOOSABLE_STATUSES]
 
   function addNote() {
@@ -57,21 +46,12 @@ export function CaseDetail({ item, students, interventions, backLabel, onBack, o
     onUpdate({ next: nextDraft.trim() }, 'Nästa steg sparades')
   }
 
-  async function copyPrompt() {
-    try {
-      await navigator.clipboard.writeText(prompt)
-      onNotify('Prompten kopierades')
-    } catch {
-      onNotify('Kunde inte kopiera – markera texten manuellt')
-    }
-  }
-
   return (
     <div className="page detail-page">
       <button className="back-link" onClick={onBack}><ArrowLeft size={15} aria-hidden="true" /> Tillbaka till {backLabel}</button>
       <div className="detail-heading">
         <div><div className="eyebrow">{item.id} · {item.area}</div><h1>{item.title}</h1><p className="lead">{item.grade} <span>·</span> Ändrad {formatRelative(item.updatedAt).toLowerCase()}</p></div>
-        <div className="detail-actions"><DueBadge item={item} /></div>
+        <div className="detail-actions"><DueBadge item={item} /><button className="btn secondary" onClick={onPrompt}><MessageSquareText size={15} /> Prompt till ChatGPT</button></div>
       </div>
       <div className="status-row">
         <span id="status-label">Status</span>
@@ -117,27 +97,6 @@ export function CaseDetail({ item, students, interventions, backLabel, onBack, o
         </section>
       )}
 
-      {tab === 'AI-stöd' && (
-        <section className="panel ai-panel">
-          <div className="ai-header"><div className="ai-symbol"><Sparkles size={18} aria-hidden="true" /></div><div><h2>Pedagogiskt reflektionsstöd</h2><p>Välj vad du undrar över och fortsätt till AI-stödet.</p></div></div>
-          <h3>Välj det du vill resonera om</h3>
-          {item.questions.map((q) => (
-            <label className="question-row" key={q}>
-              <input type="checkbox" checked={item.questionsDone.includes(q)} onChange={(e) => onUpdate({ questionsDone: e.target.checked ? [...item.questionsDone, q] : item.questionsDone.filter((x) => x !== q) })} />
-              <span>{q}</span>
-            </label>
-          ))}
-          <div className="prompt-box">
-            <b>Din fråga</b>
-            <p className="prompt-text">{prompt}</p>
-            <div className="privacy-note warn"><ShieldCheck size={16} aria-hidden="true" /><span>Inget skickas förrän du trycker på Skicka på nästa sida. Där ser du också vad som följer med från ärendet.</span></div>
-            <div className="button-row">
-              <button className="btn primary" onClick={() => onAsk(prompt)}><Sparkles size={14} /> Fortsätt till AI-stöd</button>
-              <button className="btn secondary" onClick={copyPrompt}><Copy size={14} /> Kopiera frågan</button>
-            </div>
-          </div>
-        </section>
-      )}
       <div className="footnote"><ShieldCheck size={14} aria-hidden="true" /> Stödet ersätter inte professionell bedömning, skolans rutiner eller beslut enligt gällande regelverk.</div>
     </div>
   )

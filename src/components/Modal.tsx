@@ -8,6 +8,8 @@ type Props = {
   title: string
   submitLabel: React.ReactNode
   disabled?: boolean
+  /** false när det inte finns något att förlora på att stänga. */
+  keepsDraft?: boolean
   onClose: () => void
   onSubmit: () => void
   children: React.ReactNode
@@ -15,7 +17,7 @@ type Props = {
 
 const FOCUSABLE = 'button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled)'
 
-export function Modal({ eyebrow, title, submitLabel, disabled = false, onClose, onSubmit, children }: Props) {
+export function Modal({ eyebrow, title, submitLabel, disabled = false, keepsDraft = true, onClose, onSubmit, children }: Props) {
   const form = useRef<HTMLFormElement>(null)
   const touched = useRef(false)
   /** Något är ifyllt och dialogen var på väg att stängas av misstag. */
@@ -26,10 +28,10 @@ export function Modal({ eyebrow, title, submitLabel, disabled = false, onClose, 
   const lastField = useRef<HTMLElement | null>(null)
 
   const dismiss = useCallback(() => {
-    if (!touched.current) return onClose()
+    if (!keepsDraft || !touched.current) return onClose()
     lastField.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setAsking(true)
-  }, [onClose])
+  }, [keepsDraft, onClose])
   const resume = useCallback(() => { setAsking(false); lastField.current?.focus() }, [])
 
   useEffect(() => {

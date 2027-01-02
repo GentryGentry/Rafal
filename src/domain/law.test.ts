@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { caseContext, composeQuestion, instructions } from './assistant'
-import { currentSections, searchLaw, sectionLabel, splitReferences, upcomingVersions, type Law } from './law'
-import { createSeedWorkspace } from './seed'
+import { currentSections, searchLaw, sectionLabel, upcomingVersions, type Law } from './law'
 import skollag from './skollag.json'
 
 const law: Law = skollag
@@ -33,40 +31,5 @@ describe('skollagen', () => {
     expect(top('3 kap 12 a')).toEqual(['3 kap. 12 a §'])
     expect(searchLaw(now, '5 kap.').every((s) => s.chapter === '5')).toBe(true)
     expect(searchLaw(now, 'xylofon')).toEqual([])
-  })
-
-  it('delar upp hänvisningar i text', () => {
-    expect(splitReferences('Se 3 kap. 12 a § och 2 a kap. 5 §.')).toEqual([
-      'Se ', { label: '3 kap. 12 a §', chapter: '3', number: '12 a' }, ' och ', { label: '2 a kap. 5 §', chapter: '2 a', number: '5' }, '.',
-    ])
-  })
-})
-
-describe('det som skickas till AI-stödet', () => {
-  it('har med reglerna om stöd och kommande ändringar', () => {
-    const text = instructions(law, today)
-    expect(text).toContain('3 kap. 9 § (Åtgärdsprogram)')
-    expect(text).toContain('[Ändras 2028-07-01.')
-    expect(text).toContain('[NY, gäller först från 2028-07-01]')
-    expect(text).not.toContain('3 kap. 12 a § (')
-  })
-
-  it('har med paragrafer som frågan rör', () => {
-    expect(composeQuestion('Vad gäller vid frånvaro?', '', law, today)).toContain('7 kap. 19 a §')
-    expect(composeQuestion('Hej', '', law, today)).toBe('Hej')
-    expect(composeQuestion('Vad bör jag undersöka först?', '', law, today)).toBe('Vad bör jag undersöka först?')
-    expect(composeQuestion('Har eleven rätt till studiehandledning?', '', law, today)).toContain('3 kap. 12 i §')
-    expect(composeQuestion('Vad måste skolan göra vid kränkande behandling?', '', law, today)).toContain('6 kap. 10 §')
-  })
-
-  it('lämnar kvar benämning, ärendenummer och anteckningar i appen', () => {
-    const w = createSeedWorkspace()
-    const student = { ...w.students[0], alias: 'Elev A' }
-    const item = { ...w.cases[0], studentId: student.id, title: 'Läsning för Elev A', next: 'Ring hem till elev a, inte Elev AB', notes: 'hemlig anteckning' }
-    const text = caseContext(item, w.interventions, [student])
-    expect(text).toContain('Läsning för eleven')
-    expect(text).toContain('Ring hem till eleven, inte Elev AB')
-    expect(text).not.toContain('hemlig')
-    expect(text).not.toContain(item.id)
   })
 })
