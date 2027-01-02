@@ -1,6 +1,6 @@
 import { sanitizeWorkspace } from './sanitize'
 import { createSeedWorkspace } from './seed'
-import type { Workspace } from './types'
+import type { Reminder, Workspace } from './types'
 
 export { sanitizeCase } from './sanitize'
 
@@ -8,8 +8,8 @@ export const STORAGE_KEY = 'sph-data'
 export const BACKUP_KEY = 'sph-data-backup'
 const LEGACY_KEY = 'sph-cases'
 
-/** 1: lista med ärenden under LEGACY_KEY. 2: { cases }. 3: hela arbetsytan. */
-export const SCHEMA_VERSION = 3
+/** 1: lista med ärenden under LEGACY_KEY. 2: { cases }. 3: hela arbetsytan. 4: måldatum är egna påminnelser. */
+export const SCHEMA_VERSION = 4
 
 /** Själva åtkomsten kan kasta fel, t.ex. när kakor är blockerade eller appen visas inbäddad. */
 function browserStorage(): Storage | null {
@@ -55,6 +55,17 @@ function upgradeLegacy(raw: unknown): unknown {
   }
 }
 
+/** Mål går inte längre att öppna. Datum som var satta på dem blir påminnelser, så att ingen avstämning försvinner. */
+function keepGoalDates(raw: unknown, w: Workspace): Workspace {
+  if (Number((raw as Record<string, unknown>).version ?? 0) >= 4) return w
+  const archived = new Set(w.students.filter((s) => s.archived).map((s) => s.id))
+  const added = w.goals.flatMap(({ id, studentId, description, status, targetDate, orgId, ownerId, createdAt, updatedAt }): Reminder[] =>
+    status === 'Aktivt' && targetDate && !archived.has(studentId)
+      ? [{ id: `mal-${id}`, orgId, ownerId, createdAt, updatedAt, title: `Stäm av mål: ${description}`, dueDate: targetDate, done: false, link: { kind: 'student', id: studentId } }]
+      : [])
+  return { ...w, reminders: [...w.reminders, ...added] }
+}
+
 const LISTS = ['cases', 'students', 'goals', 'measurements', 'interventions', 'reminders'] as const
 
 /** Sant om kontrollen tog bort hela poster, eller om datan kommer från en nyare version av appen. */
@@ -71,7 +82,7 @@ export function loadWorkspace(storage: Storage | null = browserStorage(), now: D
     const workspace = sanitizeWorkspace(raw, now)
     // Appen sparar direkt efter start och skriver då över originalet, så kopian måste tas här.
     if (!workspace || lostData(raw, workspace)) write(storage, BACKUP_KEY, current)
-    if (workspace) return workspace
+    if (workspace) return keepGoalDates(raw, workspace)
   }
 
   const legacy = read(storage, LEGACY_KEY)
@@ -100,5 +111,5 @@ export function serializeWorkspace(workspace: Workspace): string {
 export function parseBackup(json: string, now: Date = new Date()): { workspace: Workspace; incomplete: boolean } | null {
   const raw = parse(json)
   const workspace = sanitizeWorkspace(raw, now)
-  return workspace && { workspace, incomplete: lostData(raw, workspace) }
+  return workspace && { workspace: keepGoalDates(raw, workspace), incomplete: lostData(raw, workspace) }
 }

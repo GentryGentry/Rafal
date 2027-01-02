@@ -17,7 +17,7 @@ export function searchWorkspace(w: Workspace, query: string): SearchHit[] {
       text: [...s.developmentAreas, s.currentState, s.strengths, ...w.goals.filter((g) => g.studentId === s.id).map((g) => g.description)],
     })),
     ...w.cases.map((c) => ({
-      hit: { link: { kind: 'case' as const, id: c.id }, title: c.title, context: `Ärende · ${c.id} · ${c.status}` },
+      hit: { link: { kind: 'case' as const, id: c.id }, title: c.title, context: ['Ärende', alias(c.studentId), c.id, c.status].filter(Boolean).join(' · ') },
       text: [c.area, c.next, c.notes, alias(c.studentId)],
     })),
     ...w.interventions.map((i) => ({

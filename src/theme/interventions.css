@@ -1,31 +1,21 @@
 /* Stödinsatser: lista, detaljsida och formulär */
 .modal-backdrop{overflow-y:auto;align-items:safe center}
-.level-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
-.level-card{display:grid;gap:2px;text-align:left;color:inherit;font-variant-numeric:tabular-nums}
-.level-card:hover{background:var(--surface-2)}
-.level-card[aria-pressed=true]{border-color:var(--accent-ink);background:var(--accent-soft)}
-.level-card small{font-size:var(--fs-md);font-weight:var(--fw-regular);color:var(--text-2)}
-.level-card .stat-sub b{font-weight:var(--fw-semibold);color:var(--warn-ink)}
-.intervention-cols{grid-template-columns:minmax(150px,2fr) minmax(110px,1.3fr) 90px 130px 100px 20px}
-.session-count{font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
-.area-cases{margin-top:14px}
+/* Val mellan ett fåtal alternativ, alla synliga */
+.segments{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:var(--r-pill);background:var(--surface-3)}
+.segments button{padding:5px 12px;border:0;border-radius:var(--r-pill);background:transparent;color:var(--text-2);font-size:var(--fs-sm);font-weight:var(--fw-medium);white-space:nowrap}
+.segments button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--line)}
+.segments button:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.segments button span{font-variant-numeric:tabular-nums;color:var(--text-3)}
+.modal .segments{margin-top:14px}
+.status-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 16px;font-size:var(--fs-sm);color:var(--text-2)}
+.prompt-text{white-space:pre-line}
+.danger-link{margin-top:14px}
+.toolbar>.check-row{margin:0}
+.intervention-cols{grid-template-columns:minmax(150px,2fr) minmax(110px,1.3fr) 130px 100px 20px}
 .badge-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.session-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
-.log-list{list-style:none;margin:0;padding:0}
-.log-list li{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line-subtle)}
-.log-list li:first-child{border-top:0}
-.log-list li>div{flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
-.log-list b{font-size:var(--fs-md);font-weight:var(--fw-medium)}
-.log-list span{font-size:var(--fs-sm);color:var(--text-3)}
-.log-list p{font-size:var(--fs-md);line-height:1.5;color:var(--text-2);margin:4px 0 0}
-.log-list .session-mark{display:grid;place-items:center;width:20px;height:20px;flex-shrink:0;border-radius:var(--r-pill);background:var(--surface-2);color:var(--text-2)}
-.log-list .session-mark.done{background:var(--success-soft);color:var(--success-ink)}
 .plan-list{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:12px 0 0;font-size:var(--fs-md)}
 .plan-list dt{color:var(--text-3)}
 .plan-list dd{margin:0;overflow-wrap:anywhere}
-.linked-goal{display:grid;gap:3px;padding:10px 0;font-size:var(--fs-md)}
-.linked-goal b{font-weight:var(--fw-medium)}
-.linked-goal span{font-size:var(--fs-sm);color:var(--text-2);font-variant-numeric:tabular-nums}
 .student-side .link-panel .simple-case{flex-wrap:nowrap}
 .student-side .link-panel .simple-case>div{flex:1}
 .link-panel h2{margin-bottom:12px}
@@ -43,13 +33,11 @@
 @media(max-width:760px),(max-height:900px){.modal.glass{--glass-tint:var(--glass-tint-solid)}}
 @media(max-width:1050px){
   .intervention-cols{grid-template-columns:minmax(130px,2fr) minmax(90px,1.2fr) 125px 95px 20px}
-  .intervention-cols>.session-count,.table-head.intervention-cols span:nth-child(3){display:none}
   .table-row.intervention-cols>.table-area,.table-head.intervention-cols span:nth-child(2){display:block}
 }
 @media(max-width:760px){
   .breadcrumbs>span,.breadcrumbs>span+svg{display:none}
-  .level-grid{gap:8px}
-  .level-card{padding:10px;align-content:start}
+  .segments button{padding:9px 12px}
   .simple-case{flex-wrap:wrap;gap:6px}
   .simple-case>div{flex:1 0 100%}
   .simple-case>svg{margin-left:auto}

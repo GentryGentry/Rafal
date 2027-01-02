@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { isIsoDate } from './dates'
 import { newRecord } from './records'
-import { collectReminders } from './reminders'
 import { sanitizeWorkspace } from './sanitize'
 import { createSeedWorkspace } from './seed'
-import { BACKUP_KEY, loadWorkspace, saveWorkspace, SCHEMA_VERSION, STORAGE_KEY } from './storage'
+import { BACKUP_KEY, loadWorkspace, parseBackup, saveWorkspace, SCHEMA_VERSION, STORAGE_KEY } from './storage'
+import { withEarlierData } from './testdata'
 
 const NOW = new Date(2026, 11, 7, 22, 30)
 
@@ -81,10 +81,10 @@ describe('skydd mot dataförlust', () => {
 
 describe('kopplingar', () => {
   it('rensar det som pekar på en elev som inte finns', () => {
-    const seed = createSeedWorkspace(NOW)
-    const w = sanitizeWorkspace({ ...seed, students: seed.students.filter((s) => s.id !== 'demo-elev-a') }, NOW)!
-    expect(w.goals.map((g) => g.id)).toEqual(['demo-mal-2'])
-    expect(w.measurements.map((m) => m.id)).toEqual(['demo-matt-4'])
+    const old = withEarlierData(createSeedWorkspace(NOW))
+    const w = sanitizeWorkspace({ ...old, students: old.students.filter((s) => s.id !== 'demo-elev-a') }, NOW)!
+    expect(w.goals.map((g) => g.id)).toEqual(['mal-2', 'mal-3'])
+    expect(w.measurements).toEqual([])
     expect(w.interventions.map((i) => i.id)).toEqual(['demo-insats-2', 'demo-insats-3'])
     expect(w.cases).toHaveLength(6)
     expect(w.cases.find((c) => c.id === 'SP-023')!.studentId).toBeNull()
@@ -103,21 +103,25 @@ describe('kopplingar', () => {
   })
 })
 
-describe('påminnelser', () => {
-  it('samlar ärenden, insatser och egna påminnelser i datumordning', () => {
-    expect(collectReminders(createSeedWorkspace(NOW), NOW).map((r) => r.key)).toEqual([
-      'case:SP-023', 'case:SP-021', 'reminder:demo-paminnelse-1', 'case:SP-024', 'intervention:demo-insats-1', 'intervention:demo-insats-2', 'case:SP-022',
-    ])
+describe('från version 3', () => {
+  const old = withEarlierData(createSeedWorkspace(NOW))
+  const stored = JSON.stringify({ version: 3, ...old })
+
+  it('behåller allt som var sparat, och gör aktiva måldatum till påminnelser', () => {
+    const storage = memoryStorage({ [STORAGE_KEY]: stored })
+    const { reminders, ...rest } = loadWorkspace(storage, NOW)
+    const { reminders: before, ...expected } = old
+    expect(rest).toEqual(expected)
+    expect(reminders.slice(0, -1)).toEqual(before)
+    expect(reminders.at(-1)).toMatchObject({ id: 'mal-mal-1', title: 'Stäm av mål: Läsa en okänd text', dueDate: '2026-12-10', done: false, link: { kind: 'student', id: 'demo-elev-a' } })
   })
 
-  it('tar med mål men hoppar över klart, avslutat och arkiverat', () => {
-    const w = createSeedWorkspace(NOW)
-    w.cases = []
-    w.interventions = w.interventions.map((i) => ({ ...i, status: 'Avslutad' }))
-    w.reminders = w.reminders.map((r) => ({ ...r, done: true }))
-    w.goals = w.goals.map((g) => ({ ...g, targetDate: '2026-12-10' }))
-    w.students = w.students.map((s) => ({ ...s, archived: s.id === 'demo-elev-b' }))
-    expect(collectReminders(w, NOW).map((r) => r.key)).toEqual(['goal:demo-mal-1'])
+  it('gör det bara en gång, och på samma sätt för en gammal säkerhetskopia', () => {
+    const storage = memoryStorage({ [STORAGE_KEY]: stored })
+    const first = loadWorkspace(storage, NOW)
+    saveWorkspace(first, storage)
+    expect(loadWorkspace(storage, NOW)).toEqual(first)
+    expect(parseBackup(stored, NOW)).toEqual({ workspace: first, incomplete: false })
   })
 })
 

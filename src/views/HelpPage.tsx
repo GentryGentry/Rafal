@@ -5,16 +5,18 @@ import { serializeWorkspace } from '../domain/storage'
 import type { Workspace } from '../domain/types'
 
 const GUIDE = [
-  { title: 'Börja med eleven', text: 'Lägg till en benämning som ”Elev A”, aldrig ett namn. Skriv nuläge och styrkor, och sätt ett mål med ett tydligt utgångsläge.' },
-  { title: 'Samla arbetet i ett ärende', text: 'Ärendet håller ihop anteckningar, nästa steg och var i processen du är. Ge det alltid ett datum för uppföljning.' },
-  { title: 'Planera en insats', text: 'Välj om den gäller en elev, en grupp eller organisationen. Koppla den till elevens mål, så ser du vad som har hänt sedan start.' },
-  { title: 'Logga när det blir av', text: 'Tryck ”Blev av idag” efter varje tillfälle. Skriv också upp när det inte blev av. Annars går det inte att veta om insatsen har prövats på riktigt.' },
-  { title: 'Utvärdera och bestäm', text: 'Bedöm först om insatsen genomfördes, sedan vad som har förändrats. Välj att fortsätta, justera eller avsluta.' },
+  { title: 'Börja dagen på översikten', text: 'Listan visar allt med datum, i den ordning det ska göras. Har två saker samma datum kommer hög prioritet först.' },
+  { title: 'Gör arbetet i Prorenata', text: 'Raden säger vilken elev och vad det gäller. Kartläggningar, åtgärdsprogram, mål och utvärderingar skrivs i Prorenata, aldrig här.' },
+  { title: 'Tryck ”Klar” när det är gjort', text: 'Välj nästa datum, eller säg att ärendet är klart. Då försvinner raden eller flyttas till rätt plats.' },
+  { title: 'Ge allt ett datum', text: 'Det som saknar datum hamnar i en egen ruta på översikten, så att det inte glöms bort.' },
+  { title: 'Lägg in eleverna du arbetar med', text: 'Använd en benämning som ”Elev A”, aldrig ett namn. På översikten ser du alla elever och deras närmaste datum.' },
 ]
 
 const QUESTIONS = [
-  { q: 'Varför syns inte allt på översikten?', a: 'Den visar det som är försenat och det som infaller inom 14 dagar. Allt annat med datum finns i kalendern.' },
-  { q: 'Vad betyder ”Riskerar att glömmas”?', a: 'Arbete som pågår utan datum för uppföljning, eller ärenden som inte har ändrats på 30 dagar.' },
+  { q: 'Behöver jag spara?', a: 'Nej. Det du ändrar på en sida sparas direkt, och i textfält när du lämnar fältet. Bara rutor som öppnas ovanpå sidan har en spara-knapp.' },
+  { q: 'Hur byter jag status på ett ärende?', a: 'Öppna ärendet och tryck på statusen högst upp. Blev det fel går det att ångra i notisen.' },
+  { q: 'Var är målen och mätningarna?', a: 'De dokumenteras i Prorenata. Det du redan hade skrivit i DASH finns under ”Tidigare uppgifter” på eleven och insatsen.' },
+  { q: 'Är DASH kopplat till Prorenata?', a: 'Nej. Du söker upp eleven där själv, och datum som ändras i Prorenata behöver du ändra här också.' },
   { q: 'Får jag påminnelser på mobilen?', a: 'Nej. Appen skickar inga notiser, så du behöver öppna den för att se vad som är på gång.' },
   { q: 'Kan jag se samma innehåll på en annan dator?', a: 'Inte automatiskt. Spara en säkerhetskopia här och läs in den där.' },
 ]

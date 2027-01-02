@@ -22,8 +22,6 @@
 .row-action{min-width:88px;padding:5px 12px;flex-shrink:0}
 
 .overview-side .simple-case b{overflow-wrap:anywhere}
-.goal-check .stale{color:var(--warn-ink)}
-.goal-check span{font-variant-numeric:tabular-nums}
 .first-steps .simple-case{padding:14px 10px}
 .first-steps .simple-case>svg:first-child{color:var(--text-2)}
 
@@ -49,8 +47,9 @@
   .heading-actions{width:100%}
   .heading-actions .btn{flex:1;min-height:44px}
   .summary-links button{padding:8px 0}
-  .overview-side .recent-case{flex-wrap:nowrap}
-  .overview-side .recent-case>div,.first-steps .simple-case>div,.goal-check>div{flex:1 1 0}
-  .goal-check,.first-steps .simple-case{flex-wrap:nowrap}
+  .first-steps .simple-case,.student-line{flex-wrap:nowrap}
+  .first-steps .simple-case>div,.student-line>div{flex:1 1 0}
   .toast button{min-height:44px;margin-block:-12px}
 }
+.count{font-weight:var(--fw-regular);color:var(--text-3);font-variant-numeric:tabular-nums}
+.todo-item strong{font-weight:var(--fw-semibold);color:var(--text)}

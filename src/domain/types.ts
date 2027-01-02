@@ -1,6 +1,9 @@
 export const STATUSES = ['Pågår', 'Behöver följas upp', 'Väntar på underlag', 'Avslutat'] as const
 export type Status = (typeof STATUSES)[number]
 
+/** Statusar man kan välja. "Behöver följas upp" finns kvar på äldre ärenden, men det är datumet som avgör vad som ska följas upp. */
+export const CHOOSABLE_STATUSES: readonly Status[] = ['Pågår', 'Väntar på underlag', 'Avslutat']
+
 export const PRIORITIES = ['Hög', 'Normal', 'Låg'] as const
 export type Priority = (typeof PRIORITIES)[number]
 
@@ -36,8 +39,8 @@ export type CaseItem = Ownership & {
   questionsDone: string[]
 }
 
-/** Resultatet av en uppföljning. Tomt outcome betyder att den bara flyttades. */
-export type FollowUp = { outcome: string; next: string; nextDate: IsoDate | null }
+/** Vad som händer när något är gjort: ett nytt datum, eller null när det är helt klart. Anteckningen är frivillig. */
+export type FollowUp = { note: string; next: string; nextDate: IsoDate | null }
 
 export const STAGES = [
   'Signal',
@@ -52,6 +55,11 @@ export const STAGES = [
 
 /** Fält som alla poster utom ärenden delar. Tidsstämplar är ISO. */
 export type RecordBase = Ownership & { id: string; createdAt: string; updatedAt: string }
+
+/*
+ * Nuläge, styrkor, mål, mättillfällen, syfte, tillfällen, utvärderingar och ärendets steg dokumenteras i Prorenata.
+ * Fälten finns kvar här för att det som redan är sparat ska kunna läsas (se EarlierData.tsx). Inget nytt skrivs i dem.
+ */
 
 export type Student = RecordBase & {
   /** Avidentifierad benämning, t.ex. "Elev A". Aldrig namn eller personnummer i prototypen. */
@@ -133,7 +141,7 @@ export type Intervention = RecordBase & {
 export type ReminderLink = { kind: 'case' | 'student' | 'intervention'; id: string }
 
 /**
- * Egna påminnelser. Uppföljningar av ärenden, insatser och mål sparas inte här utan räknas fram
+ * Egna påminnelser. Uppföljningar av ärenden och insatser sparas inte här utan räknas fram
  * ur deras datum (se reminders.ts), annars kan påminnelsen och datumet säga olika saker.
  */
 export type Reminder = RecordBase & {

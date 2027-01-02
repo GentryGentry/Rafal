@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { filterCases, followUpState, nextCaseId, sortCases } from './cases'
 import { daysUntil, formatDue, toIsoDate } from './dates'
-import { createSeedCases } from './seed'
+import { createSeedCases, createSeedWorkspace } from './seed'
 import { loadWorkspace, sanitizeCase, STORAGE_KEY } from './storage'
 import type { CaseItem } from './types'
 
@@ -52,8 +52,11 @@ describe('ärenden', () => {
     expect(nextCaseId(cases)).toBe('SP-025')
     expect(nextCaseId([])).toBe('SP-001')
   })
-  it('filtrerar på område, status och fritext', () => {
-    expect(filterCases(cases, { query: '', status: 'Alla', area: 'Matematik' })).toHaveLength(1)
+  it('filtrerar på status, elev och fritext', () => {
+    const students = createSeedWorkspace(NOW).students
+    expect(filterCases(cases, { query: 'elev c', status: 'Alla' }, students).map((c) => c.id)).toEqual(['SP-024'])
+    const closed = cases.map((c) => (c.id === 'SP-024' ? { ...c, status: 'Avslutat' as const } : c))
+    expect(filterCases(closed, { query: '', status: 'Öppna' })).toHaveLength(5)
     expect(filterCases(cases, { query: 'läsflyt', status: 'Alla' })).toHaveLength(0)
     expect(filterCases(cases, { query: 'sp-02', status: 'Pågår' }).every((c) => c.status === 'Pågår')).toBe(true)
   })

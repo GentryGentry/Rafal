@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { searchWorkspace } from './search'
 import { createSeedWorkspace } from './seed'
 import { parseBackup, serializeWorkspace } from './storage'
+import { withEarlierData } from './testdata'
 
 const NOW = new Date(2026, 11, 7, 22, 30)
-const seed = createSeedWorkspace(NOW)
+const seed = withEarlierData(createSeedWorkspace(NOW))
 const ids = (query: string) => searchWorkspace(seed, query).map((h) => h.link.id)
 
 describe('sökning', () => {

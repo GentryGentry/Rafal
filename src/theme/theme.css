@@ -9,13 +9,12 @@
 h1{text-wrap:balance}
 .modal h2{font-size:var(--fs-xl);font-weight:var(--fw-semibold);letter-spacing:var(--tracking-tight)}
 .section-heading h2,.panel h2{font-size:14px;font-weight:var(--fw-semibold);letter-spacing:-.01em}
-.eyebrow,.workspace-label,.table-head,.brand-sub{letter-spacing:.01em;font-weight:var(--fw-medium);text-transform:none;font-size:var(--fs-sm)}
+.eyebrow,.table-head,.brand-sub{letter-spacing:.01em;font-weight:var(--fw-medium);text-transform:none;font-size:var(--fs-sm)}
 .brand-name{font-weight:var(--fw-semibold);letter-spacing:-.01em;font-size:14px}
 .nav-item{height:32px;font-size:var(--fs-md);border-radius:var(--r-sm);transition:background var(--dur-fast) var(--ease)}
 .main-nav{gap:1px}
 .sidebar{padding:14px 10px 10px}
 .brand{padding:0 6px 18px;min-height:38px}
-.section-label{margin-top:18px}
 @media(min-width:1051px){.content{padding:28px 36px 48px}}
 .text-btn{white-space:nowrap}
 
@@ -29,15 +28,7 @@ h1{text-wrap:balance}
 .btn:focus-visible,.icon-btn:focus-visible,.nav-item:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 
 /* Linear: kort är platta, 1 px linje, ingen skugga. Klarna: lite mjukare radie */
-.panel,.stat-card,.table-panel{border-radius:var(--r-lg);border-color:var(--line)}
-.stat-card{min-height:0;padding:14px 16px}
-
-/* Nyckeltal på korten under Stödinsatser */
-.stat-label{font-size:var(--fs-md);color:var(--text-2)}
-.stat-value{margin-top:4px;font-size:var(--fs-2xl);line-height:1.2;font-weight:var(--fw-semibold);letter-spacing:var(--tracking-tight);font-variant-numeric:tabular-nums}
-.stat-sub{margin-top:3px;font-size:var(--fs-sm);color:var(--text-3)}
-
-.area-content-grid{align-items:start}
+.panel,.table-panel{border-radius:var(--r-lg);border-color:var(--line)}
 
 .eyebrow::first-letter{text-transform:uppercase}
 
@@ -62,19 +53,7 @@ h1{text-wrap:balance}
 .simple-case>svg{color:var(--text-4);flex-shrink:0}
 .simple-case:hover{background:var(--surface-2)}
 
-/* Ärendets steg: en sammanhängande linje genom processen */
-.stage-list{gap:0}
-.stage-list li{position:relative}
-.stage-list li+li::before{content:'';position:absolute;left:20px;top:-9px;width:1px;height:18px;background:var(--line)}
-.stage{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border:0;border-radius:var(--r-md);background:transparent;color:var(--text-3);font-size:var(--fs-md);text-align:left}
-.stage:hover{background:var(--surface-2)}
-.stage-number{position:relative;display:grid;place-items:center;width:21px;height:21px;flex-shrink:0;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--surface);color:var(--text-3);font-size:var(--fs-xs);font-variant-numeric:tabular-nums}
-.stage.done{color:var(--text-2)}
-.stage.done .stage-number{border-color:var(--text-2);background:var(--text-2);color:var(--surface)}
-.stage.current{background:var(--surface-2);color:var(--text);font-weight:var(--fw-semibold)}
-.stage.current .stage-number{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
-.current-label{margin-left:auto;font-size:var(--fs-sm);font-weight:var(--fw-regular);color:var(--text-3)}.table-row{transition:background var(--dur-fast) var(--ease)}.table-row:hover,button.todo-item:hover{background:var(--surface-2)}
-.mini-progress{height:4px;background:var(--surface-3)}
+.table-row{transition:background var(--dur-fast) var(--ease)}.table-row:hover,button.todo-item:hover{background:var(--surface-2)}
 
 /* Etiketter. Status är en punkt med färg, inte en färgad yta: då syns det som faktiskt är bråttom */
 .status-badge,.due-badge{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:var(--fw-medium);white-space:nowrap;color:var(--text-2)}
@@ -88,8 +67,8 @@ h1{text-wrap:balance}
 .due-badge.due-soon svg{color:var(--warn-ink)}
 .due-badge.planned{color:var(--text-3)}
 .due-badge.overdue{padding:3px 9px 3px 8px;border-radius:var(--r-pill);background:var(--danger-soft);color:var(--danger-ink)}
-.demo-tag{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--text-2);white-space:nowrap}
-.demo-tag span{width:6px;height:6px;border-radius:var(--r-pill);background:var(--warn-dot)}
+.save-state{display:flex;align-items:center;gap:5px;font-size:var(--fs-sm);color:var(--text-2);white-space:nowrap}
+.save-state.failed{color:var(--danger-ink);font-weight:var(--fw-semibold)}
 .nav-count{border-radius:var(--r-pill);border-color:var(--line);background:var(--surface);font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
 .nav-item.active .nav-count{border-color:var(--accent-line)}
 
@@ -132,11 +111,9 @@ h1{text-wrap:balance}
 @media(prefers-reduced-motion:reduce){
   .modal,.toast{animation-name:fade-in}
   .btn:active:not(:disabled),.icon-btn:active{transform:none}
-  .more-menu.glass{transform:none!important}
 }
 
 @media(max-width:760px){
-  .demo-tag{display:none}
   .filterbox{min-width:0}
   .form-grid{gap:0 12px}
   /* Under 16 px zoomar iOS in sidan när man trycker i ett fält */

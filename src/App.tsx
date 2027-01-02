@@ -1,27 +1,28 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { CheckCircle2, ChevronRight, CircleHelp, Search } from 'lucide-react'
+import { Check, CheckCircle2, ChevronRight, CircleHelp, Search, TriangleAlert } from 'lucide-react'
 import { ConfirmDialog, type Confirmation } from './components/ConfirmDialog'
 import { NewCaseModal, type NewCaseInput } from './components/NewCaseModal'
-import { EvaluationModal, InterventionModal, type InterventionPreset } from './components/InterventionForms'
-import { FollowUpModal } from './components/FollowUpModal'
+import type { RowAction } from './components/DatedRow'
+import { FinishModal } from './components/FinishModal'
+import { EVALUATION_DAYS, InterventionModal, type InterventionPreset } from './components/InterventionModal'
 import { Sidebar } from './components/Sidebar'
 import { MobileNav } from './components/MobileNav'
 import { ReminderModal } from './components/ReminderModal'
-import { StudentModal } from './components/StudentForms'
+import { StudentModal } from './components/StudentModal'
 import { SearchDialog } from './components/SearchDialog'
-import { HELP, INTERVENTION_AREA } from './areas'
-import { filterCases, nextCaseId, recordFollowUp, sortCases, type SortKey } from './domain/cases'
+import { HELP, INTERVENTIONS } from './areas'
+import { CASE_FOLLOW_UP_DAYS, filterCases, nextCaseId, recordFollowUp, sortCases, type SortKey, type StatusFilter } from './domain/cases'
 import { GlassLayer } from './glass/GlassLayer'
-import { formatFullDate, toIsoDate } from './domain/dates'
-import { addEvaluation, interventionsForStudent, startIntervention } from './domain/interventions'
+import { toIsoDate } from './domain/dates'
+import { finishIntervention, interventionsForStudent, startIntervention } from './domain/interventions'
+import { collectStudents, collectTodo } from './domain/overview'
 import { collectDated, linkLabel, type DatedItem } from './domain/reminders'
 import { createSeedWorkspace } from './domain/seed'
 import { loadWorkspace, parseBackup, saveWorkspace } from './domain/storage'
 import { nextAlias, upsert } from './domain/students'
-import { LOCAL_OWNERSHIP, type CaseItem, type FollowUp, type Goal, type Intervention, type IsoDate, type Measurement, type Reminder, type ReminderLink, type Status, type Student, type Workspace } from './domain/types'
+import { LOCAL_OWNERSHIP, type CaseItem, type FollowUp, type Intervention, type IsoDate, type Reminder, type ReminderLink, type Student, type Workspace } from './domain/types'
 import { clearDrafts } from './useDraft'
 import { useRoute } from './useRoute'
-import { AreaPage } from './views/AreaPage'
 import { CalendarPage } from './views/CalendarPage'
 import { CaseDetail } from './views/CaseDetail'
 import { CasesPage } from './views/CasesPage'
@@ -43,12 +44,13 @@ export default function App() {
   const { route, go, back } = useRoute()
   const { nav } = route
   const [query, setQuery] = useState('')
-  const [status, setStatus] = useState<Status | 'Alla'>('Alla')
-  const [sort, setSort] = useState<SortKey>('updated')
+  const [status, setStatus] = useState<StatusFilter>('Öppna')
+  const [sort, setSort] = useState<SortKey>('followUp')
   const [newCase, setNewCase] = useState<{ studentId?: string } | null>(null)
   const [searching, setSearching] = useState(false)
-  const [followUpId, setFollowUpId] = useState<string | null>(null)
-  const [evaluateId, setEvaluateId] = useState<string | null>(null)
+  /** Ärendet eller insatsen som just har blivit gjord, eller som ska få ett datum. */
+  const [finishing, setFinishing] = useState<ReminderLink | null>(null)
+  const [saved, setSaved] = useState(true)
   const [showNewStudent, setShowNewStudent] = useState(false)
   const [newIntervention, setNewIntervention] = useState<InterventionPreset | null>(null)
   const [reminderDialog, setReminderDialog] = useState<{ reminder?: Reminder; date?: IsoDate } | null>(null)
@@ -71,8 +73,7 @@ export default function App() {
   const linkName = (link: ReminderLink) => linkLabel(link, workspace)
   const backLabel = previous ? linkName(previous) : nav.toLowerCase()
   const openCount = cases.filter((c) => c.status !== 'Avslutat').length
-  const listed = useMemo(() => sortCases(filterCases(cases, { query, status }), sort), [cases, query, status, sort])
-  const areaCases = useMemo(() => sortCases(filterCases(cases, { query: '', status: 'Alla', area: nav }), 'followUp'), [cases, nav])
+  const listed = useMemo(() => sortCases(filterCases(cases, { query, status }, students), sort), [cases, students, query, status, sort])
 
   /** Med undo får man längre tid på sig, eftersom notisen då går att trycka på. */
   const notify = useCallback((text: string, undo?: () => void) => {
@@ -82,7 +83,9 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (!saveWorkspace(workspace)) notify('Ändringen kunde inte sparas i webbläsaren')
+    const ok = saveWorkspace(workspace)
+    setSaved(ok)
+    if (!ok) notify('Ändringen kunde inte sparas i webbläsaren')
   }, [workspace, notify])
 
   function setCases(change: (prev: CaseItem[]) => CaseItem[]) {
@@ -93,7 +96,7 @@ export default function App() {
 
   function navigate(label: string) { go({ nav: label, trail: [] }) }
 
-  function showCases(filter: Status | 'Alla') { setQuery(''); setStatus(filter); navigate('Ärenden') }
+  function showCases(filter: StatusFilter) { setQuery(''); setStatus(filter); navigate('Ärenden') }
 
   /** Öppnar en post. Är den redan öppen längre ned går vi tillbaka dit, så att man inte kan gå runt i cirkel. */
   function open(link: ReminderLink) {
@@ -104,51 +107,50 @@ export default function App() {
   const openStudent = (id: string) => open({ kind: 'student', id })
   const openIntervention = (id: string) => open({ kind: 'intervention', id })
 
-  function updateCase(id: string, patch: Partial<CaseItem>) {
-    setCases((prev) => prev.map((c) => (c.id === id ? { ...c, ...patch, updatedAt: new Date().toISOString() } : c)))
+  function updateCase(before: CaseItem, patch: Partial<CaseItem>, message?: string) {
+    const put = (change: Partial<CaseItem>) => setCases((prev) => prev.map((c) => (c.id === before.id ? touched({ ...c, ...change }) : c)))
+    put(patch)
+    // Ångra rör bara det som ändrades, så att senare ändringar står kvar.
+    if (message) notify(message, () => put(Object.fromEntries(Object.keys(patch).map((k) => [k, before[k as keyof CaseItem]]))))
   }
 
-  const followUpCase = cases.find((c) => c.id === followUpId)
-  const evaluated = interventions.find((i) => i.id === evaluateId)
+  const finishedCase = finishing?.kind === 'case' ? cases.find((c) => c.id === finishing.id) : undefined
+  const finishedIntervention = finishing?.kind === 'intervention' ? interventions.find((i) => i.id === finishing.id) : undefined
 
   function saveFollowUp(before: CaseItem, input: FollowUp) {
     const put = (item: CaseItem) => setCases((prev) => prev.map((c) => (c.id === item.id ? item : c)))
     put(recordFollowUp(before, input))
-    setFollowUpId(null)
-    notify(input.outcome ? 'Uppföljningen sparades i anteckningarna' : before.followUpDate ? 'Uppföljningen flyttades' : 'Uppföljningen planerades', () => put(before))
+    setFinishing(null)
+    notify(input.nextDate ? 'Nytt datum sparat' : 'Ärendet avslutades', () => put(before))
+  }
+
+  function putIntervention(item: Intervention) {
+    setWorkspace((prev) => ({ ...prev, interventions: upsert(prev.interventions, item) }))
+  }
+
+  function saveEvaluated(before: Intervention, nextDate: IsoDate | null) {
+    putIntervention(touched(finishIntervention(before, nextDate)))
+    setFinishing(null)
+    notify(nextDate ? 'Nytt datum sparat' : 'Insatsen avslutades', () => putIntervention(before))
+  }
+
+  /** Knappen på varje rad i datumlistorna. */
+  function actionFor({ link, ownId, action }: DatedItem): RowAction | undefined {
+    if (ownId) return { label: 'Klar', onClick: () => toggleReminder(ownId) }
+    if (!link || !action) return undefined
+    return action === 'start' ? { label: 'Starta', onClick: () => startFromOverview(link.id) } : { label: 'Klar', onClick: () => setFinishing(link) }
   }
 
   function startFromOverview(id: string) {
     const before = interventions.find((i) => i.id === id)
     if (!before) return
-    const put = (item: Intervention) => setWorkspace((prev) => ({ ...prev, interventions: upsert(prev.interventions, item) }))
-    put(touched(startIntervention(before, toIsoDate(new Date()))))
-    notify('Insatsen startade', () => put(before))
+    putIntervention(touched(startIntervention(before, toIsoDate(new Date()))))
+    notify('Insatsen startade', () => putIntervention(before))
   }
 
   function saveStudent(student: Student) {
     setWorkspace((prev) => ({ ...prev, students: upsert(prev.students, touched(student)) }))
-    notify('Elevprofilen sparades')
-  }
-
-  function saveGoal(goal: Goal) {
-    setWorkspace((prev) => ({ ...prev, goals: upsert(prev.goals, touched(goal)) }))
-    notify('Målet sparades')
-  }
-
-  function saveMeasurement(measurement: Measurement) {
-    setWorkspace((prev) => ({ ...prev, measurements: upsert(prev.measurements, touched(measurement)) }))
-    notify('Mättillfället sparades')
-  }
-
-  function deleteMeasurement({ id, date }: Measurement) {
-    setConfirmation({
-      title: 'Ta bort mättillfället?', text: `Mättillfället ${formatFullDate(date)} tas bort. Det går inte att ångra.`, action: 'Ta bort',
-      onConfirm: () => {
-        setWorkspace((prev) => ({ ...prev, measurements: prev.measurements.filter((m) => m.id !== id) }))
-        notify('Mättillfället togs bort')
-      },
-    })
+    notify('Eleven sparades')
   }
 
   function saveIntervention(intervention: Intervention, message: string) {
@@ -158,7 +160,7 @@ export default function App() {
 
   function deleteIntervention({ id, title }: Intervention) {
     setConfirmation({
-      title: 'Ta bort insatsen?', text: `”${title}” tas bort med alla tillfällen och utvärderingar. Det går inte att ångra. Är insatsen klar, avsluta den i stället med en utvärdering.`, action: 'Ta bort',
+      title: 'Ta bort insatsen?', text: `”${title}” tas bort från DASH. Det går inte att ångra. Det som står i Prorenata påverkas inte.`, action: 'Ta bort',
       onConfirm: () => {
         setWorkspace((prev) => ({
           ...prev,
@@ -205,7 +207,7 @@ export default function App() {
   function createCase(input: NewCaseInput) {
     const id = nextCaseId(cases)
     const item: CaseItem = {
-      id, ...LOCAL_OWNERSHIP, ...input, status: 'Pågår', owner: 'Jag', updatedAt: new Date().toISOString(), next: 'Planera nästa steg', phase: 0,
+      id, ...LOCAL_OWNERSHIP, ...input, status: 'Pågår', owner: 'Jag', updatedAt: new Date().toISOString(), phase: 0,
       notes: '', questions: ['Vad är den aktuella frågeställningen?', 'Vad fungerar redan bra?', 'Vilket underlag behöver samlas in?'], questionsDone: [],
     }
     setCases((prev) => [item, ...prev]); setNewCase(null); openCase(id); notify('Ärendet skapades')
@@ -265,34 +267,32 @@ export default function App() {
   if (activeCase) {
     // key: ny komponentinstans per ärende, så att flikar och utkast inte läcker mellan ärenden.
     page = <CaseDetail key={activeCase.id} item={activeCase} students={students} interventions={interventions.filter((i) => i.caseId === activeCase.id)} backLabel={backLabel} onBack={back}
-      onSelectIntervention={openIntervention} onNewIntervention={() => setNewIntervention({ caseId: activeCase.id, studentId: activeCase.studentId })} onUpdate={(p) => updateCase(activeCase.id, p)} onNotify={notify} />
+      onSelectIntervention={openIntervention} onNewIntervention={() => setNewIntervention({ caseId: activeCase.id, studentId: activeCase.studentId })} onUpdate={(p, message) => updateCase(activeCase, p, message)} onNotify={notify} />
   } else if (activeIntervention) {
     page = (
-      <InterventionDetail key={activeIntervention.id} intervention={activeIntervention} students={students} goals={goals} measurements={measurements} cases={cases}
+      <InterventionDetail key={activeIntervention.id} intervention={activeIntervention} students={students} goals={goals} cases={cases} onFinish={() => setFinishing({ kind: 'intervention', id: activeIntervention.id })}
         backLabel={backLabel} onBack={back} onSelectStudent={openStudent} onSelectCase={openCase} onSave={saveIntervention} onDelete={deleteIntervention} />
     )
   } else if (activeStudent) {
     page = (
-      <StudentDetail key={activeStudent.id} student={activeStudent} goals={goals.filter((g) => g.studentId === activeStudent.id)} measurements={measurements}
+      <StudentDetail key={activeStudent.id} student={activeStudent} goals={goals} measurements={measurements}
         cases={cases.filter((c) => c.studentId === activeStudent.id)} interventions={interventionsForStudent(activeStudent.id, interventions)} students={students}
         backLabel={backLabel} onBack={back} onSelectCase={openCase} onSelectIntervention={openIntervention} onNewIntervention={() => setNewIntervention({ studentId: activeStudent.id })} onNewCase={() => setNewCase({ studentId: activeStudent.id })}
-        onSaveStudent={saveStudent} onSaveGoal={saveGoal} onSaveMeasurement={saveMeasurement} onDeleteMeasurement={deleteMeasurement} />
+        todo={collectTodo(workspace).filter((i) => i.studentIds.includes(activeStudent.id))} onOpenItem={openItem} onToggleReminder={toggleReminder} actionFor={actionFor} onSaveStudent={saveStudent} />
     )
   } else if (nav === 'Översikt') {
     page = <Dashboard workspace={workspace} onOpen={open} onOpenItem={openItem} onToggleReminder={toggleReminder} onNewReminder={() => setReminderDialog({})} onNew={() => setNewCase({})}
-      onNewStudent={() => setShowNewStudent(true)} onNavigate={navigate} onShowCases={showCases} onFollowUp={setFollowUpId} onEvaluate={setEvaluateId} onStart={startFromOverview} />
+      onNewStudent={() => setShowNewStudent(true)} onNavigate={navigate} onShowCases={showCases} onPlan={setFinishing} actionFor={actionFor} />
   } else if (nav === 'Kalender') {
     page = <CalendarPage items={collectDated(workspace)} selected={calendarDay} onSelectDay={setCalendarDay} onOpenItem={openItem} onToggleReminder={toggleReminder} onNewReminder={(date) => setReminderDialog({ date })} />
   } else if (nav === 'Elever') {
-    page = <StudentsPage students={students} goals={goals} measurements={measurements} onSelect={openStudent} onNew={() => setShowNewStudent(true)} />
+    page = <StudentsPage students={collectStudents(workspace)} onSelect={openStudent} onNew={() => setShowNewStudent(true)} />
   } else if (nav === 'Ärenden') {
-    page = <CasesPage cases={listed} query={query} setQuery={setQuery} status={status} setStatus={setStatus} sort={sort} setSort={setSort} onSelect={openCase} onNew={() => setNewCase({})} />
+    page = <CasesPage cases={listed} students={students} query={query} setQuery={setQuery} status={status} setStatus={setStatus} sort={sort} setSort={setSort} onSelect={openCase} onNew={() => setNewCase({})} />
   } else if (nav === HELP) {
     page = <HelpPage workspace={workspace} onImport={importBackup} onReset={resetDemo} onClear={clearAll} onNotify={notify} />
-  } else if (nav === INTERVENTION_AREA) {
-    page = <InterventionsPage interventions={interventions} students={students} cases={areaCases} onSelect={openIntervention} onSelectCase={openCase} onNew={() => setNewIntervention({})} />
-  } else {
-    page = <AreaPage name={nav} cases={areaCases} onSelect={openCase} onNew={() => setNewCase({})} />
+  } else if (nav === INTERVENTIONS) {
+    page = <InterventionsPage interventions={interventions} students={students} onSelect={openIntervention} onNew={() => setNewIntervention({})} />
   }
 
   return (
@@ -303,7 +303,7 @@ export default function App() {
           <GlassLayer />
           <div className="breadcrumbs"><span>Arbetsrum</span><ChevronRight size={14} aria-hidden="true" /><b>{nav}</b>{current && <><ChevronRight size={14} aria-hidden="true" /><b>{linkName(current)}</b></>}</div>
           <div className="top-actions">
-            <div className="demo-tag"><span aria-hidden="true" /> Demo med fiktiva data</div>
+            <div className={`save-state ${saved ? '' : 'failed'}`}>{saved ? <><Check size={14} aria-hidden="true" /> Sparas automatiskt</> : <><TriangleAlert size={14} aria-hidden="true" /> Sparas inte</>}</div>
             <button className="icon-btn" aria-label="Sök" title="Sök (Ctrl K eller ⌘K)" onClick={() => setSearching(true)}><Search size={17} /></button>
             <button className="icon-btn" aria-label={HELP} title={HELP} onClick={() => navigate(HELP)}><CircleHelp size={17} /></button>
           </div>
@@ -312,11 +312,11 @@ export default function App() {
       </main>
       <MobileNav active={nav} onNavigate={navigate} />
       {searching && <SearchDialog workspace={workspace} onClose={closeSearch} onOpen={(link) => { setSearching(false); open(link) }} />}
-      {newCase && <NewCaseModal students={students} defaultStudentId={newCase.studentId} defaultArea={nav} onClose={closeModal} onCreate={createCase} />}
-      {followUpCase && <FollowUpModal key={followUpCase.id} item={followUpCase} onClose={() => setFollowUpId(null)} onSave={(f) => saveFollowUp(followUpCase, f)} />}
-      {evaluated && <EvaluationModal intervention={evaluated} onClose={() => setEvaluateId(null)} onSave={(e, next) => { saveIntervention(addEvaluation(evaluated, e, next), e.decision === 'Avsluta' ? 'Insatsen avslutades' : 'Utvärderingen sparades'); setEvaluateId(null) }} />}
+      {newCase && <NewCaseModal students={students} defaultStudentId={newCase.studentId} onClose={closeModal} onCreate={createCase} />}
+      {finishedCase && <FinishModal key={finishedCase.id} eyebrow={`${finishedCase.id} · ${finishedCase.title}`} current={finishedCase.followUpDate} suggestedDays={CASE_FOLLOW_UP_DAYS} closeLabel="Ärendet är klart" next={finishedCase.next} onClose={() => setFinishing(null)} onSave={(f) => saveFollowUp(finishedCase, f)} />}
+      {finishedIntervention && <FinishModal key={finishedIntervention.id} eyebrow={finishedIntervention.title} current={finishedIntervention.followUpDate} suggestedDays={EVALUATION_DAYS} closeLabel="Insatsen är klar" onClose={() => setFinishing(null)} onSave={(f) => saveEvaluated(finishedIntervention, f.nextDate)} />}
       {showNewStudent && <StudentModal suggestedAlias={nextAlias(students)} onClose={() => setShowNewStudent(false)} onSave={(s) => { saveStudent(s); setShowNewStudent(false); openStudent(s.id) }} />}
-      {newIntervention && <InterventionModal preset={newIntervention} students={students} goals={goals} cases={cases} onClose={() => setNewIntervention(null)} onSave={(i) => { saveIntervention(i, 'Insatsen planerades'); setNewIntervention(null); openIntervention(i.id) }} />}
+      {newIntervention && <InterventionModal preset={newIntervention} students={students} cases={cases} onClose={() => setNewIntervention(null)} onSave={(i) => { saveIntervention(i, 'Insatsen planerades'); setNewIntervention(null); openIntervention(i.id) }} />}
       {reminderDialog && <ReminderModal {...reminderDialog} workspace={workspace} onClose={() => setReminderDialog(null)} onSave={saveReminder} onDelete={deleteReminder} onOpenLink={(link) => { setReminderDialog(null); open(link) }} />}
       {confirmation && <ConfirmDialog {...confirmation} onClose={closeConfirmation} />}
       {toast && <div className="toast glass" role="status"><GlassLayer /><CheckCircle2 size={16} aria-hidden="true" />{toast.text}{toast.undo && <button onClick={() => { toast.undo?.(); setToast(null) }}>Ångra</button>}</div>}
